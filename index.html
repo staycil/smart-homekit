@@ -1,2067 +1,1532 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-wallpaper="twilight">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Home" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Home — iPad Smart Home (WiZ & Paloma)</title>
-
-  <!-- Inline SVG Data-URI Apple Touch Icon -->
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f59e0b'/%3E%3Cstop offset='100%25' stop-color='%23ea580c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M90 40L36 84h15v52h78V84h15L90 40z' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M72 136V98h36v38' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linejoin='round'/%3E%3C/svg%3E" />
-
-  <style>
-    /* =========================================================================
-       1. CSS CUSTOM PROPERTIES & THEMES
-       ========================================================================= */
-    :root {
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --radius-tile: 20px;
-      --radius-modal: 28px;
-      --radius-pill: 999px;
-      --sidebar-width: 268px;
-      --spring: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      --fast: 0.16s ease;
-
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-right: env(safe-area-inset-right, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left: env(safe-area-inset-left, 0px);
-
-      /* Dark Glass Defaults */
-      --bg-base: #0b1120;
-      --glass-sidebar: rgba(15, 23, 42, 0.56);
-      --glass-tile-off: rgba(255, 255, 255, 0.10);
-      --glass-tile-off-hover: rgba(255, 255, 255, 0.15);
-      --glass-tile-on: rgba(255, 255, 255, 0.92);
-      --glass-tile-on-hover: rgba(255, 255, 255, 0.98);
-      --glass-chip: rgba(255, 255, 255, 0.12);
-      --glass-modal: rgba(19, 25, 39, 0.90);
-      --glass-input: rgba(255, 255, 255, 0.09);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-border-strong: rgba(255, 255, 255, 0.24);
-
-      --text-primary: #f8fafc;
-      --text-secondary: rgba(248, 250, 252, 0.70);
-      --text-muted: rgba(248, 250, 252, 0.48);
-      --text-on-tile: #0f172a;
-      --text-on-tile-sub: rgba(15, 23, 42, 0.64);
-
-      --accent-amber: #f59e0b;
-      --accent-blue: #38bdf8;
-      --accent-cyan: #22d3ee;
-      --accent-green: #34d399;
-      --accent-red: #f87171;
-      --accent-purple: #a78bfa;
-
-      --shadow-tile: 0 8px 26px rgba(0, 0, 0, 0.24);
-      --shadow-tile-on: 0 12px 32px rgba(0, 0, 0, 0.30);
-      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.56);
-    }
-
-    html[data-theme="light"] {
-      --bg-base: #e2e8f0;
-      --glass-sidebar: rgba(255, 255, 255, 0.62);
-      --glass-tile-off: rgba(255, 255, 255, 0.52);
-      --glass-tile-off-hover: rgba(255, 255, 255, 0.70);
-      --glass-tile-on: rgba(255, 255, 255, 0.96);
-      --glass-tile-on-hover: #ffffff;
-      --glass-chip: rgba(255, 255, 255, 0.60);
-      --glass-modal: rgba(248, 250, 252, 0.94);
-      --glass-input: rgba(15, 23, 42, 0.06);
-      --glass-border: rgba(15, 23, 42, 0.11);
-      --glass-border-strong: rgba(15, 23, 42, 0.20);
-
-      --text-primary: #0f172a;
-      --text-secondary: rgba(15, 23, 42, 0.68);
-      --text-muted: rgba(15, 23, 42, 0.46);
-      --text-on-tile: #0f172a;
-      --text-on-tile-sub: rgba(15, 23, 42, 0.62);
-
-      --shadow-tile: 0 8px 24px rgba(15, 23, 42, 0.08);
-      --shadow-tile-on: 0 12px 30px rgba(15, 23, 42, 0.14);
-      --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.22);
-    }
-
-    /* 5 Selectable Ambient Gradient Wallpapers */
-    .wallpaper-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background-color: var(--bg-base);
-      background-size: 160% 160%;
-      animation: ambientDrift 30s ease-in-out infinite alternate;
-      transition: background 0.5s ease;
-    }
-    @keyframes ambientDrift {
-      0% { background-position: 0% 0%; }
-      100% { background-position: 100% 100%; }
-    }
-
-    html[data-wallpaper="twilight"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.26), transparent 46%),
-        radial-gradient(circle at 82% 22%, rgba(99, 102, 241, 0.34), transparent 48%),
-        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.22), transparent 52%),
-        linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e1b4b 100%);
-    }
-    html[data-theme="light"][data-wallpaper="twilight"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 18% 18%, rgba(125, 211, 252, 0.50), transparent 50%),
-        radial-gradient(circle at 82% 22%, rgba(165, 180, 252, 0.52), transparent 50%),
-        linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 55%, #f5f3ff 100%);
-    }
-
-    html[data-wallpaper="sunset"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 16% 24%, rgba(251, 146, 60, 0.38), transparent 46%),
-        radial-gradient(circle at 84% 18%, rgba(244, 63, 94, 0.30), transparent 48%),
-        radial-gradient(circle at 55% 88%, rgba(139, 92, 246, 0.28), transparent 52%),
-        linear-gradient(135deg, #1f1426 0%, #2d1b2e 48%, #3b1d1e 100%);
-    }
-    html[data-theme="light"][data-wallpaper="sunset"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 16% 24%, rgba(253, 186, 116, 0.62), transparent 50%),
-        radial-gradient(circle at 84% 18%, rgba(253, 164, 175, 0.50), transparent 50%),
-        linear-gradient(135deg, #fff7ed 0%, #ffe4e6 52%, #f3e8ff 100%);
-    }
-
-    html[data-wallpaper="forest"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 15% 25%, rgba(16, 185, 129, 0.30), transparent 46%),
-        radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.26), transparent 50%),
-        linear-gradient(135deg, #051612 0%, #0b241d 52%, #07191a 100%);
-    }
-    html[data-theme="light"][data-wallpaper="forest"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 15% 25%, rgba(110, 231, 183, 0.45), transparent 50%),
-        radial-gradient(circle at 82% 78%, rgba(167, 243, 208, 0.55), transparent 50%),
-        linear-gradient(135deg, #ecfdf5 0%, #d1fae5 52%, #f0fdfa 100%);
-    }
-
-    html[data-wallpaper="arctic"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 20% 18%, rgba(34, 211, 238, 0.32), transparent 46%),
-        radial-gradient(circle at 82% 80%, rgba(59, 130, 246, 0.34), transparent 50%),
-        linear-gradient(145deg, #061426 0%, #0c2340 55%, #071a2d 100%);
-    }
-    html[data-theme="light"][data-wallpaper="arctic"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 20% 18%, rgba(103, 232, 249, 0.48), transparent 50%),
-        radial-gradient(circle at 82% 80%, rgba(147, 197, 253, 0.55), transparent 50%),
-        linear-gradient(145deg, #eff6ff 0%, #e0f2fe 52%, #cffafe 100%);
-    }
-
-    html[data-wallpaper="obsidian"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.14), transparent 55%),
-        linear-gradient(180deg, #090a0d 0%, #111318 100%);
-    }
-    html[data-theme="light"][data-wallpaper="obsidian"] .wallpaper-bg {
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.22), transparent 55%),
-        linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
-    }
-
-    /* =========================================================================
-       2. RESET & BASE
-       ========================================================================= */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      min-height: 100%;
-      font-family: var(--font-sans);
-      color: var(--text-primary);
-      background-color: var(--bg-base);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      color: inherit;
-    }
-    button {
-      cursor: pointer;
-      border: none;
-      background: none;
-      padding: 0;
-    }
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* =========================================================================
-       3. APP SHELL (IPAD LANDSCAPE SPLIT-VIEW & PORTRAIT TOP BAR)
-       ========================================================================= */
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-      width: 100%;
-    }
-
-    .sidebar {
-      width: var(--sidebar-width);
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: calc(var(--safe-top) + 20px) 16px calc(var(--safe-bottom) + 18px) calc(var(--safe-left) + 16px);
-      background: var(--glass-sidebar);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border-right: 1px solid var(--glass-border);
-      z-index: 20;
-      overflow-y: auto;
-    }
-
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding: 0 6px;
-    }
-    .home-name {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .home-greeting {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .nav-section-label {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      padding: 12px 10px 6px;
-    }
-
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: 14px;
-      font-size: 15px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: background var(--fast), color var(--fast);
-      width: 100%;
-      text-align: left;
-    }
-    .nav-item:hover { background: rgba(255, 255, 255, 0.09); color: var(--text-primary); }
-    .nav-item.active {
-      background: rgba(255, 255, 255, 0.18);
-      color: var(--text-primary);
-      font-weight: 600;
-      box-shadow: inset 0 0 0 1px var(--glass-border);
-    }
-    html[data-theme="light"] .nav-item.active {
-      background: rgba(255, 255, 255, 0.88);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-    .nav-icon { width: 22px; height: 22px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-    .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .nav-badge {
-      font-size: 11px;
-      font-weight: 700;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: var(--radius-pill);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--accent-amber);
-      color: #0f172a;
-      font-variant-numeric: tabular-nums;
-    }
-    .nav-badge.zero { background: transparent; color: var(--text-muted); }
-
-    .sidebar-footer {
-      margin-top: auto;
-      padding-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      border-top: 1px solid var(--glass-border);
-    }
-
-    /* Mobile / Portrait Compact Top Bar */
-    .mobile-topbar {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) 10px calc(var(--safe-left) + 16px);
-      background: var(--glass-sidebar);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border-bottom: 1px solid var(--glass-border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .mobile-topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .mobile-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-    .room-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-chip);
-      border: 1px solid var(--glass-border);
-      font-size: 14px;
-      font-weight: 600;
-      white-space: nowrap;
-      color: var(--text-secondary);
-    }
-    .room-pill.active { background: var(--glass-tile-on); color: var(--text-on-tile); border-color: transparent; }
-
-    /* Shared Buttons */
-    .icon-btn {
-      min-width: 44px;
-      min-height: 44px;
-      border-radius: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--glass-chip);
-      border: 1px solid var(--glass-border);
-      color: var(--text-primary);
-      transition: transform var(--fast), background var(--fast);
-    }
-    .icon-btn:active { transform: scale(0.94); }
-    .icon-btn:hover { background: var(--glass-tile-off-hover); }
-
-    .btn-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 0 15px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-chip);
-      border: 1px solid var(--glass-border);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      transition: transform var(--fast), background var(--fast);
-      white-space: nowrap;
-    }
-    .btn-pill:active { transform: scale(0.96); }
-    .btn-pill:hover { background: var(--glass-tile-off-hover); }
-    .btn-pill.active-mode { background: var(--accent-amber); color: #0f172a; border-color: transparent; }
-
-    /* =========================================================================
-       4. MAIN CONTENT & HEADER
-       ========================================================================= */
-    .main-content {
-      flex: 1;
-      min-width: 0;
-      padding: calc(var(--safe-top) + 22px) calc(var(--safe-right) + 26px) calc(var(--safe-bottom) + 52px) 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .main-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .page-title {
-      margin: 0;
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-    }
-    .page-subtitle {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    /* Live Control Mode Segmented Switch */
-    .mode-switch-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .mode-segmented {
-      display: inline-flex;
-      padding: 4px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-chip);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .mode-btn {
-      min-height: 36px;
-      padding: 0 14px;
-      border-radius: var(--radius-pill);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      transition: all var(--fast);
-      white-space: nowrap;
-    }
-    .mode-btn.active {
-      background: var(--glass-tile-on);
-      color: var(--text-on-tile);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
-    }
-    .mode-btn[data-mode="shortcuts"].active { background: #38bdf8; color: #0f172a; }
-    .mode-btn[data-mode="webhook"].active { background: #34d399; color: #0f172a; }
-
-    /* Summary Status Chips */
-    .summary-row {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-    .status-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      min-height: 54px;
-      padding: 8px 16px;
-      border-radius: 18px;
-      background: var(--glass-chip);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      white-space: nowrap;
-      flex-shrink: 0;
-      text-align: left;
-      transition: transform var(--fast), background var(--fast);
-    }
-    .status-chip:hover { background: var(--glass-tile-off-hover); }
-    .status-chip:active { transform: scale(0.96); }
-    .chip-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.12);
-    }
-    .chip-meta { display: flex; flex-direction: column; line-height: 1.2; }
-    .chip-value { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .chip-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
-
-    /* Scenes Row */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      gap: 10px;
-    }
-    .section-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.015em; }
-
-    .scenes-row {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    .scene-card {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 170px;
-      min-height: 60px;
-      padding: 12px 16px;
-      border-radius: var(--radius-tile);
-      background: var(--glass-tile-off);
-      backdrop-filter: blur(22px) saturate(160%);
-      -webkit-backdrop-filter: blur(22px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-tile);
-      font-size: 15px;
-      font-weight: 600;
-      flex-shrink: 0;
-      transition: transform var(--spring), background var(--spring), color var(--spring);
-    }
-    .scene-card:active { transform: scale(0.95); }
-    .scene-card.active { background: var(--glass-tile-on); color: var(--text-on-tile); box-shadow: var(--shadow-tile-on); }
-    .scene-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.14);
-      flex-shrink: 0;
-    }
-    .scene-card.active .scene-icon { background: rgba(15, 23, 42, 0.08); }
-    .scene-del-btn {
-      position: absolute;
-      top: -6px;
-      right: -6px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--accent-red);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* Device Tiles Grid */
-    .room-section { margin-bottom: 24px; }
-    .devices-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-      gap: 14px;
-    }
-
-    .device-tile {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 144px;
-      padding: 16px;
-      border-radius: var(--radius-tile);
-      background: var(--glass-tile-off);
-      backdrop-filter: blur(22px) saturate(165%);
-      -webkit-backdrop-filter: blur(22px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-tile);
-      color: var(--text-primary);
-      cursor: pointer;
-      transition: transform var(--spring), background var(--spring), box-shadow var(--spring);
-      touch-action: manipulation;
-    }
-    .device-tile:hover { background: var(--glass-tile-off-hover); }
-    .device-tile:active { transform: scale(0.96); }
-
-    /* Featured Paloma Lock Tile spans 2 columns on wider screens */
-    .device-tile.featured-lock {
-      grid-column: span 2;
-    }
-
-    .device-tile.is-on {
-      background: var(--glass-tile-on);
-      color: var(--text-on-tile);
-      border-color: rgba(255, 255, 255, 0.55);
-      box-shadow: var(--shadow-tile-on);
-    }
-    .device-tile.is-on:hover { background: var(--glass-tile-on-hover); }
-
-    .device-tile.light-glow.is-on {
-      box-shadow: 0 12px 34px rgba(245, 158, 11, 0.28), 0 4px 14px rgba(0, 0, 0, 0.22);
-    }
-
-    .device-tile-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .device-icon-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text-secondary);
-      flex-shrink: 0;
-    }
-    .tile-more-btn {
-      width: 36px;
-      height: 36px;
-      margin: -6px -8px 0 0;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-    }
-    .tile-more-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--text-primary); }
-    .device-tile.is-on .tile-more-btn { color: rgba(15, 23, 42, 0.48); }
-    .device-tile.is-on .tile-more-btn:hover { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
-
-    .tile-badges {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 8px;
-      flex-wrap: wrap;
-    }
-    .mini-badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      padding: 3px 7px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text-secondary);
-    }
-    .device-tile.is-on .mini-badge {
-      background: rgba(15, 23, 42, 0.08);
-      color: rgba(15, 23, 42, 0.72);
-    }
-
-    .device-info { margin-top: 12px; }
-    .device-name { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; }
-    .device-status {
-      font-size: 13px;
-      font-weight: 500;
-      margin-top: 3px;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-    .device-tile.is-on .device-status { color: var(--text-on-tile-sub); }
-
-    /* =========================================================================
-       5. MODALS & DETAIL SHEETS
-       ========================================================================= */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
-    }
-    .modal-overlay.open { opacity: 1; pointer-events: auto; }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 500px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--glass-modal);
-      backdrop-filter: blur(32px) saturate(190%);
-      -webkit-backdrop-filter: blur(32px) saturate(190%);
-      border: 1px solid var(--glass-border-strong);
-      border-radius: var(--radius-modal);
-      box-shadow: var(--shadow-modal);
-      padding: 24px;
-      transform: scale(0.94) translateY(14px);
-      transition: transform var(--spring);
-    }
-    .modal-overlay.open .modal-sheet { transform: scale(1) translateY(0); }
-
-    .modal-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 18px;
-      gap: 12px;
-    }
-    .modal-title { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
-    .modal-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
-
-    .control-group { margin-bottom: 18px; }
-    .control-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
-    }
-
-    .apple-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 44px;
-      border-radius: 14px;
-      background: var(--glass-input);
-      outline: none;
-      overflow: hidden;
-      cursor: pointer;
-    }
-    .apple-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 26px;
-      height: 44px;
-      border-radius: 10px;
-      background: #fff;
-      box-shadow: -100vw 0 0 calc(100vw - 13px) var(--accent-amber);
-    }
-    .temp-slider {
-      background: linear-gradient(90deg, #f59e0b 0%, #fef3c7 50%, #7dd3fc 100%);
-    }
-    .temp-slider::-webkit-slider-thumb {
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-      border: 2px solid #0f172a;
-    }
-
-    .swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .swatch-btn {
-      flex: 1;
-      min-width: 72px;
-      min-height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--glass-input);
-      border: 2px solid transparent;
-    }
-    .swatch-btn.selected { border-color: var(--text-primary); }
-    .swatch-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
-
-    .seg-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .seg-btn {
-      flex: 1;
-      min-width: 68px;
-      min-height: 44px;
-      padding: 0 12px;
-      border-radius: 12px;
-      background: var(--glass-input);
-      border: 1px solid var(--glass-border);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-    .seg-btn.active { background: var(--glass-tile-on); color: var(--text-on-tile); border-color: transparent; }
-
-    /* Battery Bar */
-    .battery-bar {
-      width: 100%;
-      height: 10px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-input);
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .battery-fill { height: 100%; border-radius: var(--radius-pill); background: var(--accent-green); }
-
-    /* AC Stepper */
-    .ac-dial { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px 0; }
-    .ac-temp-display { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; min-width: 120px; text-align: center; }
-    .ac-step-btn { width: 54px; height: 54px; border-radius: 50%; background: var(--glass-input); border: 1px solid var(--glass-border); font-size: 26px; font-weight: 600; }
-
-    /* Connections Section */
-    .conn-box {
-      padding: 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-      margin-top: 14px;
-    }
-    html[data-theme="light"] .conn-box { background: rgba(15, 23, 42, 0.04); }
-    .conn-title { font-size: 13px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
-
-    .url-preview {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(0, 0, 0, 0.25);
-      color: var(--accent-cyan);
-      word-break: break-all;
-      margin: 6px 0 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    html[data-theme="light"] .url-preview { background: rgba(15, 23, 42, 0.08); color: #0369a1; }
-
-    .form-field { margin-bottom: 12px; }
-    .form-field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
-    .form-input, .form-select, .form-textarea {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--glass-input);
-      border: 1px solid var(--glass-border);
-      font-size: 14px;
-      color: var(--text-primary);
-      outline: none;
-    }
-    .form-textarea { min-height: 68px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; resize: vertical; }
-    .form-select option { background: #1e293b; color: #f8fafc; }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 44px;
-      font-size: 14px;
-      font-weight: 500;
-      gap: 12px;
-    }
-    .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent-amber); }
-
-    .btn-primary {
-      width: 100%;
-      min-height: 46px;
-      border-radius: 14px;
-      background: var(--accent-amber);
-      color: #0f172a;
-      font-size: 15px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-    .btn-shortcut {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 12px;
-      background: rgba(56, 189, 248, 0.2);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--accent-blue);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    html[data-theme="light"] .btn-shortcut { color: #0369a1; }
-
-    .btn-danger {
-      width: 100%;
-      min-height: 44px;
-      border-radius: 14px;
-      background: rgba(248, 113, 113, 0.16);
-      border: 1px solid rgba(248, 113, 113, 0.4);
-      color: var(--accent-red);
-      font-size: 14px;
-      font-weight: 600;
-      margin-top: 8px;
-    }
-
-    .info-banner {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.30);
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-    }
-    .warn-banner {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: var(--text-primary);
-      margin-bottom: 14px;
-    }
-
-    .guide-step {
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--glass-input);
-      border: 1px solid var(--glass-border);
-      margin-bottom: 10px;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-    .guide-step strong { color: var(--accent-amber); }
-
-    .wallpaper-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .wp-card {
-      min-height: 52px;
-      border-radius: 14px;
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-      display: flex;
-      align-items: flex-end;
-      border: 2px solid transparent;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
-    }
-    .wp-card.selected { border-color: var(--accent-amber); }
-
-    /* =========================================================================
-       6. STANDBY CLOCK OVERLAY
-       ========================================================================= */
-    .standby-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      background: rgba(5, 8, 15, 0.96);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-      padding: 24px;
-    }
-    .standby-overlay.open { opacity: 1; pointer-events: auto; }
-    .standby-time { font-size: clamp(72px, 16vw, 164px); font-weight: 200; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; }
-    .standby-date { font-size: clamp(18px, 3vw, 26px); color: rgba(248, 250, 252, 0.65); margin-top: 10px; }
-    .standby-actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .standby-pill {
-      min-height: 48px;
-      padding: 0 20px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #f8fafc;
-      font-size: 15px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .standby-hint { position: absolute; bottom: calc(var(--safe-bottom) + 24px); font-size: 13px; color: rgba(248, 250, 252, 0.35); }
-
-    /* =========================================================================
-       7. TOASTS
-       ========================================================================= */
-    .toast-container {
-      position: fixed;
-      bottom: calc(var(--safe-bottom) + 22px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 300;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-      width: min(92vw, 420px);
-    }
-    .toast {
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.94);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-size: 13.5px;
-      font-weight: 500;
-      text-align: center;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
-      animation: toastIn 0.22s ease forwards;
-    }
-    .toast.warn { background: rgba(120, 53, 15, 0.96); border-color: rgba(251, 191, 36, 0.5); }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* =========================================================================
-       8. RESPONSIVE BREAKPOINTS
-       ========================================================================= */
-    @media (max-width: 900px) {
-      .app-shell { flex-direction: column; }
-      .sidebar { display: none; }
-      .mobile-topbar { display: flex; }
-      .main-content { padding: 16px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 44px) calc(var(--safe-left) + 16px); }
-      .page-title { font-size: 26px; }
-      .devices-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
-      .device-tile.featured-lock { grid-column: span 2; }
-    }
-    @media (max-width: 420px) {
-      .device-tile.featured-lock { grid-column: span 1; }
-    }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="My Home" />
+<meta name="theme-color" content="#0d111a" />
+<title>My Home — iPad Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffcf48'/%3E%3Cstop offset='100%25' stop-color='%23ff9500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%23121824'/%3E%3Cpath d='M60 24L24 55h10v37h20V68h12v24h20V55h10L60 24z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffcf48'/%3E%3Cstop offset='100%25' stop-color='%23ff9500'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%23121824'/%3E%3Cpath d='M90 36L36 82h15v56h30v-36h18v36h30V82h15L90 36z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg-a: #0f172a;
+    --bg-b: #1e293b;
+    --bg-c: #0b1120;
+    --glass: rgba(255, 255, 255, 0.085);
+    --glass-strong: rgba(255, 255, 255, 0.14);
+    --glass-card: rgba(28, 34, 48, 0.72);
+    --glass-card-on: rgba(255, 249, 235, 0.94);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f5f7fb;
+    --text-dim: rgba(245, 247, 251, 0.65);
+    --text-on: #151922;
+    --text-on-dim: rgba(21, 25, 34, 0.62);
+    --accent: #ffd60a;
+    --accent-warm: #ff9f0a;
+    --lock-green: #30d158;
+    --lock-red: #ff453a;
+    --blue: #0a84ff;
+    --radius: 22px;
+    --sidebar-w: 248px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  body.theme-light {
+    --bg-a: #eef2f7;
+    --bg-b: #dce4f0;
+    --bg-c: #e7edf5;
+    --glass: rgba(255, 255, 255, 0.62);
+    --glass-strong: rgba(255, 255, 255, 0.85);
+    --glass-card: rgba(255, 255, 255, 0.68);
+    --glass-card-on: rgba(255, 255, 255, 0.97);
+    --border: rgba(15, 23, 42, 0.1);
+    --text: #111827;
+    --text-dim: rgba(17, 24, 39, 0.6);
+    --shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+  }
+
+  body[data-wall="ocean"] { --bg-a: #091d2e; --bg-b: #103a54; --bg-c: #07131f; }
+  body[data-wall="forest"] { --bg-a: #0f211c; --bg-b: #1f3c33; --bg-c: #0b1613; }
+  body[data-wall="linen"] { --bg-a: #29221d; --bg-b: #44372d; --bg-c: #1a1512; }
+  body[data-wall="obsidian"] { --bg-a: #0a0b0e; --bg-b: #171a21; --bg-c: #060709; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 12% 10%, var(--bg-b), transparent 55%),
+                radial-gradient(circle at 90% 90%, rgba(255, 190, 60, 0.08), transparent 45%),
+                linear-gradient(155deg, var(--bg-a), var(--bg-c));
+    background-attachment: fixed;
+    touch-action: pan-y;
+    -webkit-user-select: none; user-select: none;
+  }
+
+  input, select, textarea { -webkit-user-select: text; user-select: text; font-family: inherit; }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    background: rgba(10, 14, 22, 0.34);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-right: 1px solid var(--border);
+    padding: 22px 14px 18px calc(14px + env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  body.theme-light .sidebar { background: rgba(255, 255, 255, 0.48); }
+
+  .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
+  .brand-icon {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: linear-gradient(135deg, #ffd60a, #ff9500);
+    display: grid; place-items: center; color: #16181d; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(255, 166, 0, 0.35);
+  }
+  .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+
+  .nav-group { display: flex; flex-direction: column; gap: 4px; }
+  .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); padding: 0 10px 4px; font-weight: 600; }
+
+  .nav-btn {
+    border: 0; background: transparent; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 13px; cursor: pointer;
+    font-size: 14.5px; font-weight: 500; text-align: left;
+    transition: background 0.16s ease;
+  }
+  .nav-btn:hover { background: var(--glass); }
+  .nav-btn.active { background: var(--glass-strong); font-weight: 650; }
+  .nav-btn .count { font-size: 12px; color: var(--text-dim); }
+
+  .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+  .side-action {
+    border: 1px solid var(--border); background: var(--glass); color: var(--text);
+    border-radius: 13px; padding: 10px 12px; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .side-action:active { transform: scale(0.98); }
+
+  /* Main */
+  .main {
+    padding: 20px calc(24px + env(safe-area-inset-right)) 32px 24px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .topbar {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .page-title { font-size: 30px; font-weight: 760; letter-spacing: -0.03em; margin: 0; line-height: 1.1; }
+  .summary-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+  .chip {
+    background: var(--glass); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 7px; backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-dim); }
+  .dot.ok { background: var(--lock-green); box-shadow: 0 0 8px rgba(48, 209, 88, 0.7); }
+  .dot.warn { background: var(--accent-warm); }
+  .dot.err { background: var(--lock-red); }
+
+  .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mode-pills {
+    display: inline-flex; background: var(--glass); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .mode-pill {
+    border: 0; background: transparent; color: var(--text-dim);
+    padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650;
+    cursor: pointer; white-space: nowrap;
+  }
+  .mode-pill.active { background: var(--text); color: var(--bg-a); }
+  body.theme-light .mode-pill.active { background: #111827; color: #fff; }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--glass); color: var(--text); cursor: pointer;
+    display: grid; place-items: center; font-size: 16px;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* Mobile room pills (portrait) */
+  .mobile-rooms { display: none; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 8px; scrollbar-width: none; }
+  .mobile-rooms::-webkit-scrollbar { display: none; }
+  .room-pill {
+    border: 1px solid var(--border); background: var(--glass); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .room-pill.active { background: var(--text); color: var(--bg-a); border-color: transparent; }
+
+  /* Sections */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 22px 0 11px;
+  }
+  .section-head h2 { margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .link-btn {
+    border: 0; background: transparent; color: var(--accent);
+    font-size: 13px; font-weight: 650; cursor: pointer; padding: 4px 6px;
+  }
+  body.theme-light .link-btn { color: #0066cc; }
+
+  /* Scenes */
+  .scenes-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+    gap: 10px;
+  }
+  .scene-tile {
+    border: 1px solid var(--border); background: var(--glass-card);
+    color: var(--text); border-radius: 18px; padding: 13px 14px;
+    display: flex; align-items: center; gap: 11px; cursor: pointer;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    box-shadow: var(--shadow); text-align: left;
+    transition: transform 0.14s ease, background 0.18s ease;
+  }
+  .scene-tile:active { transform: scale(0.97); }
+  .scene-ic {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--glass-strong); display: grid; place-items: center; font-size: 17px; flex-shrink: 0;
+  }
+  .scene-name { font-size: 14px; font-weight: 650; line-height: 1.2; }
+  .scene-sub { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+
+  /* Device Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--glass-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .card.is-on {
+    background: var(--glass-card-on);
+    color: var(--text-on);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+  .card.featured-lock {
+    grid-column: span 2;
+  }
+  @media (max-width: 700px) {
+    .card.featured-lock { grid-column: span 1; }
+  }
+
+  .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .card-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .device-ic {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+  }
+  .card.is-on .device-ic {
+    background: rgba(255, 196, 0, 0.24);
+  }
+  .card.lock-locked .device-ic { background: rgba(48, 209, 88, 0.2); }
+  .card.lock-unlocked .device-ic { background: rgba(255, 69, 58, 0.24); }
+
+  .card-title { font-size: 16px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-meta { font-size: 12px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .card.is-on .card-meta { color: var(--text-on-dim); }
+  .badge {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,255,255,0.12); color: inherit; letter-spacing: 0.02em;
+  }
+  .card.is-on .badge { background: rgba(21, 25, 34, 0.08); }
+  .badge.ok { background: rgba(48, 209, 88, 0.22); color: #54e879; }
+  .card.is-on .badge.ok { background: rgba(25, 135, 84, 0.14); color: #198754; }
+
+  .edit-btn {
+    border: 0; background: rgba(255,255,255,0.1); color: inherit;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; font-size: 15px; flex-shrink: 0;
+  }
+  .card.is-on .edit-btn { background: rgba(21, 25, 34, 0.08); }
+
+  /* Explicit ON / OFF buttons */
+  .power-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pwr-btn {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.09);
+    color: inherit;
+    border-radius: 13px;
+    padding: 10px 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .pwr-btn:active { transform: scale(0.96); }
+  .card.is-on .pwr-btn { border-color: rgba(21, 25, 34, 0.12); background: rgba(21, 25, 34, 0.06); }
+  .pwr-btn.active-on { background: linear-gradient(135deg, #ffd60a, #ff9f0a); color: #16181d; border-color: transparent; }
+  .pwr-btn.active-off { background: rgba(142, 142, 147, 0.34); }
+  .pwr-btn.lock-btn { background: rgba(48, 209, 88, 0.22); border-color: rgba(48, 209, 88, 0.35); color: #6ef18f; }
+  .pwr-btn.unlock-btn { background: rgba(255, 69, 58, 0.18); border-color: rgba(255, 69, 58, 0.35); color: #ff8a82; }
+
+  /* Sliders */
+  .slider-block { display: flex; flex-direction: column; gap: 6px; }
+  .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--text-dim); }
+  .card.is-on .slider-head { color: var(--text-on-dim); }
+  .slider-val { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text); }
+  .card.is-on .slider-val { color: var(--text-on); }
+
+  input[type="range"].wiz-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 34px; border-radius: 17px;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none; cursor: pointer; margin: 0; padding: 0 3px;
+    touch-action: none;
+  }
+  .card.is-on input[type="range"].wiz-slider { background: rgba(21, 25, 34, 0.1); }
+  input[type="range"].wiz-slider.kelvin {
+    background: linear-gradient(90deg, #ff9b42, #fff4df, #b9dbff);
+  }
+  input[type="range"].wiz-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    border: 0; cursor: pointer;
+  }
+  input[type="range"].wiz-slider::-moz-range-thumb {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    border: 0; cursor: pointer;
+  }
+
+  .quick-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .swatches { display: flex; gap: 7px; align-items: center; }
+  .swatch {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45);
+    cursor: pointer; padding: 0; flex-shrink: 0;
+  }
+  .card.is-on .swatch { border-color: rgba(21, 25, 34, 0.2); }
+  .preset-btn {
+    border: 0; background: rgba(255,255,255,0.1); color: inherit;
+    font-size: 11px; font-weight: 700; border-radius: 8px; padding: 5px 8px; cursor: pointer;
+  }
+  .card.is-on .preset-btn { background: rgba(21, 25, 34, 0.08); }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 19, 28, 0.92); color: #fff;
+    border: 1px solid rgba(255,255,255,0.16);
+    padding: 11px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 900;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Modals */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.56);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 18px; z-index: 800;
+  }
+  .backdrop.open { display: flex; }
+  .modal {
+    background: #171d2a; color: #f5f7fb; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 24px; width: 100%; max-width: 560px; max-height: 88dvh;
+    display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+  body.theme-light .modal { background: #f8fafc; color: #111827; border-color: rgba(15,23,42,0.12); }
+  .modal-head {
+    padding: 18px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+  .modal-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .modal-foot {
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12.5px; font-weight: 650; color: var(--text-dim); }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+    color: inherit; font-size: 14px;
+  }
+  body.theme-light .field input, body.theme-light .field select { background: #fff; }
+  .field small { font-size: 11.5px; color: var(--text-dim); line-height: 1.4; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .btn {
+    border: 1px solid var(--border); background: var(--glass); color: inherit;
+    padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 650; cursor: pointer;
+  }
+  .btn.primary { background: linear-gradient(135deg, #ffd60a, #ff9f0a); color: #16181d; border-color: transparent; }
+  .btn.danger { background: rgba(255, 69, 58, 0.2); border-color: rgba(255, 69, 58, 0.4); color: #ff6961; }
+  .btn.blue { background: var(--blue); border-color: transparent; color: #fff; }
+
+  .bulb-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 12px; border-radius: 14px; background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+  }
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 10px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 0; background: transparent; color: var(--text-dim); padding: 7px 12px;
+    border-radius: 10px; font-size: 13px; font-weight: 650; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--glass-strong); color: inherit; }
+
+  .guide-box {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; font-size: 13px; line-height: 1.5;
+  }
+  .guide-box code {
+    background: rgba(0,0,0,0.28); padding: 1px 6px; border-radius: 6px; font-size: 12px;
+  }
+
+  /* Standby Clock */
+  .standby {
+    position: fixed; inset: 0; background: #000; color: #fff;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 1000; cursor: pointer; text-align: center; padding: 24px;
+  }
+  .standby.open { display: flex; }
+  .standby-time { font-size: clamp(72px, 19vw, 180px); font-weight: 200; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .standby-date { font-size: clamp(18px, 3vw, 28px); color: rgba(255,255,255,0.62); margin-top: 10px; font-weight: 500; }
+  .standby-info { font-size: 15px; color: rgba(255, 214, 10, 0.85); margin-top: 22px; font-weight: 600; }
+
+  /* Responsive Portrait */
+  @media (max-width: 860px) {
+    .app-shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .mobile-rooms { display: flex; }
+    .main { padding: 16px calc(16px + env(safe-area-inset-right)) 28px calc(16px + env(safe-area-inset-left)); }
+    .page-title { font-size: 26px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
-<body>
-  <div class="wallpaper-bg"></div>
-
-  <!-- Hidden anchor for launching Apple Shortcuts safely on user gesture -->
-  <a id="shortcutLauncher" href="#" style="display:none;">Launch Shortcut</a>
-
-  <div class="app-shell">
-    <!-- Left Glass Sidebar (iPad Landscape / Desktop) -->
-    <aside class="sidebar">
-      <div class="sidebar-brand">
-        <div>
-          <div class="home-name" id="sidebarHomeName">My Home</div>
-          <div class="home-greeting" id="sidebarClock">--:--</div>
-        </div>
-        <button class="icon-btn" id="btnSettingsSidebar" title="Settings" aria-label="Settings"></button>
+<body data-wall="twilight">
+<div class="app-shell">
+  <!-- Sidebar (iPad Landscape) -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L3 10.5h2.5V20h5v-5.5h3V20h5v-9.5H21L12 3z"/></svg>
       </div>
-
-      <div class="nav-list" id="sidebarOverviewNav"></div>
-      <div class="nav-section-label">Rooms</div>
-      <div class="nav-list" id="sidebarRoomsNav"></div>
-
-      <div class="sidebar-footer">
-        <button class="nav-item" id="btnAddRoomSidebar"><span class="nav-icon" id="icPlusRoom"></span><span class="nav-label">Add Room</span></button>
-        <button class="nav-item" id="btnStandbySidebar"><span class="nav-icon" id="icStandby"></span><span class="nav-label">Standby Clock</span></button>
-        <button class="nav-item" id="btnGuideSidebar"><span class="nav-icon" id="icGuide"></span><span class="nav-label">Setup Guide</span></button>
+      <div>
+        <div class="brand-title">My Home</div>
+        <div class="brand-sub">Philips WiZ &bull; Paloma</div>
       </div>
-    </aside>
+    </div>
 
-    <!-- Compact Top Bar (iPad Portrait / Mobile) -->
-    <header class="mobile-topbar">
-      <div class="mobile-topbar-row">
-        <div>
-          <div class="home-name" id="mobileHomeName" style="font-size:20px;">My Home</div>
-          <div class="home-greeting" id="mobileClock">--:--</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="icon-btn" id="btnGuideMobile" title="Setup Guide" aria-label="Setup Guide"></button>
-          <button class="icon-btn" id="btnStandbyMobile" title="Standby Clock" aria-label="Standby Clock"></button>
-          <button class="icon-btn" id="btnSettingsMobile" title="Settings" aria-label="Settings"></button>
-        </div>
+    <div>
+      <div class="nav-label">Rooms</div>
+      <nav class="nav-group" id="sidebarRooms"></nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="side-action" onclick="openDiscoverModal()">Scan WiZ Bulbs</button>
+      <button class="side-action" onclick="openStandby()">Standby Clock</button>
+      <button class="side-action" onclick="openSettings()">Settings &amp; Guide</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title" id="pageTitle">All Home</h1>
+        <div class="summary-row" id="summaryChips"></div>
       </div>
-      <div class="mobile-pills no-scrollbar" id="mobileRoomPills"></div>
+      <div class="topbar-controls">
+        <div class="mode-pills" id="modePills">
+          <button class="mode-pill" data-mode="wiz" onclick="setMode('wiz')">WiZ Bridge</button>
+          <button class="mode-pill" data-mode="shortcuts" onclick="setMode('shortcuts')">Shortcuts</button>
+          <button class="mode-pill" data-mode="demo" onclick="setMode('demo')">Demo</button>
+          <button class="mode-pill" data-mode="webhook" onclick="setMode('webhook')">Webhook</button>
+        </div>
+        <button class="icon-btn" title="Scan WiZ Bulbs" onclick="openDiscoverModal()">&#x1F50D;</button>
+        <button class="icon-btn" title="Add Device" onclick="openDeviceModal(null)">&#xFF0B;</button>
+        <button class="icon-btn" title="Settings" onclick="openSettings()">&#x2699;</button>
+      </div>
     </header>
 
-    <!-- Main Dashboard -->
-    <main class="main-content">
-      <div class="main-header">
-        <div>
-          <h1 class="page-title" id="pageTitle">Home</h1>
-          <div class="page-subtitle" id="liveGreeting">Welcome home</div>
+    <div class="mobile-rooms" id="mobileRooms"></div>
+
+    <div class="section-head">
+      <h2>Scenes</h2>
+      <button class="link-btn" onclick="saveCurrentScene()">+ Save Current</button>
+    </div>
+    <section class="scenes-row" id="scenesRow"></section>
+
+    <div class="section-head">
+      <h2 id="devicesHeading">Devices</h2>
+      <button class="link-btn" onclick="refreshAllStatuses()">Refresh Status</button>
+    </div>
+    <section class="grid" id="deviceGrid"></section>
+  </main>
+</div>
+
+<!-- Unlock Confirmation Modal -->
+<div class="backdrop" id="unlockBackdrop">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h3>Confirm Door Unlock</h3>
+      <button class="icon-btn" onclick="closeModal('unlockBackdrop')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0;line-height:1.5;">You are about to unlock <strong id="unlockDoorName">Paloma Front Door</strong>. Make sure the area is clear and keep your backup key handy.</p>
+      <p style="margin:0;font-size:12.5px;color:var(--text-dim);">Note: Paloma Tuya Wi-Fi locks run via Apple Shortcuts and may require Face ID, Touch ID, or waking the keypad.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('unlockBackdrop')">Cancel</button>
+      <button class="btn danger" onclick="confirmUnlock()">Unlock Door</button>
+    </div>
+  </div>
+</div>
+
+<!-- Device Editor Modal -->
+<div class="backdrop" id="deviceBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="deviceModalTitle">Edit Device</h3>
+      <button class="icon-btn" onclick="closeModal('deviceBackdrop')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="two-col">
+        <div class="field">
+          <label>Name</label>
+          <input id="devName" placeholder="e.g. Living Lamp" />
         </div>
-        <div class="mode-switch-wrap">
-          <div class="mode-segmented" role="group" aria-label="Live Control Mode">
-            <button class="mode-btn" data-mode="demo">Demo</button>
-            <button class="mode-btn" data-mode="shortcuts">Shortcuts</button>
-            <button class="mode-btn" data-mode="webhook">Webhook</button>
+        <div class="field">
+          <label>Room</label>
+          <input id="devRoom" placeholder="e.g. Living Room" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Device Type</label>
+          <select id="devType" onchange="toggleDeviceFields()">
+            <option value="wiz">Philips WiZ Lamp</option>
+            <option value="lock">Paloma Smart Door Lock</option>
+          </select>
+        </div>
+        <div class="field" id="devIpField">
+          <label>WiZ Bulb Local IP (for WiZ Bridge)</label>
+          <input id="devIp" placeholder="e.g. 192.168.1.101" />
+        </div>
+        <div class="field" id="devBatField" style="display:none;">
+          <label>Battery Level (%)</label>
+          <input id="devBattery" type="number" min="0" max="100" value="88" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label id="devOnLabel">ON Shortcut Name</label>
+          <input id="devOnShortcut" placeholder="Living Lamp On" />
+        </div>
+        <div class="field">
+          <label id="devOffLabel">OFF Shortcut Name</label>
+          <input id="devOffShortcut" placeholder="Living Lamp Off" />
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Webhook ON / Unlock URL (optional)</label>
+          <input id="devWebhookOn" placeholder="http://..." />
+        </div>
+        <div class="field">
+          <label>Webhook OFF / Lock URL (optional)</label>
+          <input id="devWebhookOff" placeholder="http://..." />
+        </div>
+      </div>
+      <div class="field">
+        <label>Webhook Bearer Token (stored locally only)</label>
+        <input id="devToken" type="password" placeholder="Optional token (never committed to Git)" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" id="devDeleteBtn" style="margin-right:auto;" onclick="deleteCurrentDevice()">Delete</button>
+      <button class="btn" onclick="closeModal('deviceBackdrop')">Cancel</button>
+      <button class="btn primary" onclick="saveDevice()">Save Device</button>
+    </div>
+  </div>
+</div>
+
+<!-- Discover WiZ Bulbs Modal -->
+<div class="backdrop" id="discoverBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Scan Local WiZ Bulbs</h3>
+      <button class="icon-btn" onclick="closeModal('discoverBackdrop')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="guide-box">
+        Bridge endpoint: <code id="discoverEndpoint"></code><br/>
+        Make sure <strong>wiz_bridge.py</strong> is running on your MacBook Air and <strong>Allow local communication</strong> is ON in <strong>WiZ V2 &rarr; Settings &rarr; Security</strong>.
+      </div>
+      <div id="discoverList"><small style="color:var(--text-dim);">Tap "Scan Now" to discover bulbs on UDP port 38899.</small></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('discoverBackdrop')">Close</button>
+      <button class="btn primary" onclick="runDiscover()">Scan Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings & Guide Modal -->
+<div class="backdrop" id="settingsBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Settings &amp; Setup Guide</h3>
+      <button class="icon-btn" onclick="closeModal('settingsBackdrop')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="general" onclick="switchSettingsTab('general')">General</button>
+        <button class="tab-btn" data-tab="guide" onclick="switchSettingsTab('guide')">Mac &amp; iPad Guide</button>
+        <button class="tab-btn" data-tab="backup" onclick="switchSettingsTab('backup')">Backup / Export</button>
+      </div>
+
+      <div id="tab-general" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label>WiZ Bridge URL (leave blank to use current page address)</label>
+          <input id="setBridgeUrl" placeholder="e.g. http://192.168.1.50:8000" />
+          <small>When opened from your MacBook Air at <code>http://MAC-IP:8000/</code>, leave this blank so it connects automatically with zero CORS or HTTPS blocks.</small>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>Appearance</label>
+            <select id="setTheme">
+              <option value="dark">Dark Glass</option>
+              <option value="light">Light Glass</option>
+            </select>
           </div>
-          <button class="btn-pill" id="btnAddDevice">+ Device</button>
-          <button class="btn-pill" id="btnEditMode">Edit</button>
+          <div class="field">
+            <label>Ambient Wallpaper</label>
+            <select id="setWall">
+              <option value="twilight">Twilight Slate</option>
+              <option value="ocean">Midnight Ocean</option>
+              <option value="forest">Forest Dusk</option>
+              <option value="linen">Warm Linen</option>
+              <option value="obsidian">Obsidian</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn blue" onclick="saveSettings()">Save Settings</button>
+      </div>
+
+      <div id="tab-guide" style="display:none;flex-direction:column;gap:10px;">
+        <div class="guide-box">
+          <strong>1. Real-Time WiZ Dimming (MacBook Air 2012)</strong><br/>
+          Keep <code>wiz_bridge.py</code> and <code>index.html</code> inside <code>~/wiz-bridge/</code> and run <code>bash setup_mac.sh</code> once in Terminal. Open <code>http://MAC-IP:8000/</code> in iPad Safari &rarr; <strong>Share &rarr; Add to Home Screen</strong>.
+        </div>
+        <div class="guide-box">
+          <strong>2. Paloma Smart Door (Tuya Ecosystem)</strong><br/>
+          Always runs through Apple Shortcuts (even in <strong>WiZ Bridge</strong> mode) because Tuya locks are cloud-only. Match your exact Shortcuts names: <code>Unlock Paloma Door</code> and <code>Lock Paloma Door</code>.
+        </div>
+        <div class="guide-box">
+          <strong>3. Zero-Server Fallback</strong><br/>
+          If your MacBook is ever off, open <code>https://staycil.github.io/smart-homekit/</code> and switch mode to <strong>Shortcuts</strong>.
         </div>
       </div>
 
-      <!-- Summary Status Chips -->
-      <section class="summary-row no-scrollbar" id="summaryChips"></section>
-
-      <!-- Top Scenes Row -->
-      <section>
-        <div class="section-header">
-          <h2 class="section-title">Scenes</h2>
-          <button class="btn-pill" style="min-height:36px;padding:0 12px;font-size:13px;" id="btnNewScene">+ New Scene</button>
+      <div id="tab-backup" style="display:none;flex-direction:column;gap:10px;">
+        <div class="two-col">
+          <button class="btn primary" onclick="downloadIndexHtml()">Download index.html</button>
+          <button class="btn" onclick="exportBackup()">Export JSON Backup</button>
         </div>
-        <div class="scenes-row no-scrollbar" id="scenesRow"></div>
-      </section>
-
-      <!-- Devices Container -->
-      <section id="devicesContainer"></section>
-    </main>
-  </div>
-
-  <!-- Device Detail Modal -->
-  <div class="modal-overlay" id="deviceModal"><div class="modal-sheet" id="deviceModalSheet"></div></div>
-  <!-- Generic / Settings / Guide / Confirm Modal -->
-  <div class="modal-overlay" id="genericModal"><div class="modal-sheet" id="genericModalSheet"></div></div>
-
-  <!-- Standby Clock Overlay -->
-  <div class="standby-overlay" id="standbyOverlay">
-    <div class="standby-time" id="standbyTime">12:00</div>
-    <div class="standby-date" id="standbyDate">Wednesday, December 23</div>
-    <div class="standby-actions">
-      <button class="standby-pill" id="standbyLockBtn"></button>
-      <button class="standby-pill" id="standbyLightsBtn"></button>
+        <div class="field">
+          <label>Import JSON Backup</label>
+          <input type="file" accept=".json,application/json" onchange="importBackup(event)" />
+        </div>
+        <button class="btn danger" onclick="resetAllData()">Reset Dashboard to Defaults</button>
+      </div>
     </div>
-    <div class="standby-hint">Tap background to wake dashboard</div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('settingsBackdrop')">Close</button>
+    </div>
   </div>
+</div>
 
-  <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
-  <div class="toast-container" id="toastContainer"></div>
+<!-- Standby Clock -->
+<div class="standby" id="standbyOverlay" onclick="closeStandby()">
+  <div class="standby-time" id="sbTime">00:00</div>
+  <div class="standby-date" id="sbDate">Friday, December 25</div>
+  <div class="standby-info" id="sbInfo">0 lights on &bull; Tap anywhere to exit</div>
+</div>
 
-  <script>
-    /* =========================================================================
-       1. INLINE SVG ICONS
-       ========================================================================= */
-    const ICONS = {
-      home: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>`,
-      door: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v14"/><path d="M2 20h20"/><path d="M14 12v.01"/></svg>`,
-      sofa: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5z"/></svg>`,
-      bed: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>`,
-      desk: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>`,
-      light: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`,
-      lock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-      unlock: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`,
-      ac: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m4.93 4.93 14.14 14.14"/><path d="M2 12h20"/><path d="m19.07 4.93-14.14 14.14"/></svg>`,
-      fan: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 10a4 4 0 1 0-4-4"/><path d="M14 12a4 4 0 1 0 4-4"/><path d="M12 14a4 4 0 1 0 4 4"/><path d="M10 12a4 4 0 1 0-4 4"/></svg>`,
-      plug: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>`,
-      settings: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
-      plus: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`,
-      more: `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`,
-      clock: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-      book: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>`,
-      close: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
-      sun: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
-      moon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
-      film: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="2"/><path d="M7 2v20M17 2v20M2 12h20"/></svg>`,
-      leave: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>`,
-      sparkle: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`
-    };
+<div class="toast" id="toast"></div>
 
-    const WIZ_SWATCHES = [
-      { id: 'Warm', label: 'Warm', color: '#fbbf24', kelvin: 2700 },
-      { id: 'Daylight', label: 'Daylight', color: '#e0f2fe', kelvin: 5600 },
-      { id: 'Cozy', label: 'Cozy', color: '#f97316', kelvin: 2200 },
-      { id: 'Sunset', label: 'Sunset', color: '#fb7185', kelvin: 2500 },
-      { id: 'Ocean', label: 'Ocean', color: '#38bdf8', kelvin: 6200 },
-      { id: 'Focus', label: 'Focus', color: '#f8fafc', kelvin: 4800 }
-    ];
+<script>
+const STORAGE_KEY = 'myhome_ipad_v2_state';
+const isLocalOrigin = location.protocol === 'http:' && !location.hostname.endsWith('github.io') && location.hostname !== '';
 
-    /* =========================================================================
-       2. DEFAULT STATE & PERSISTENCE
-       ========================================================================= */
-    const STORAGE_KEY = 'homekit_ipad_wiz_paloma_v2';
-
-    function nowShort() {
-      return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const DEFAULT_STATE = {
+  mode: isLocalOrigin ? 'wiz' : 'demo',
+  bridgeUrl: '',
+  theme: 'dark',
+  wall: 'twilight',
+  selectedRoom: 'All Home',
+  devices: [
+    {
+      id: 'paloma-door',
+      name: 'Paloma Front Door',
+      room: 'Entryway',
+      type: 'lock',
+      locked: true,
+      battery: 88,
+      onShortcut: 'Unlock Paloma Door',
+      offShortcut: 'Lock Paloma Door',
+      webhookOn: '',
+      webhookOff: '',
+      token: ''
+    },
+    {
+      id: 'wiz-living',
+      name: 'Living Lamp',
+      room: 'Living Room',
+      type: 'wiz',
+      ip: '',
+      on: true,
+      brightness: 80,
+      temp: 3200,
+      rgb: null,
+      onShortcut: 'Living Lamp On',
+      offShortcut: 'Living Lamp Off',
+      webhookOn: '',
+      webhookOff: '',
+      token: ''
+    },
+    {
+      id: 'wiz-bedroom',
+      name: 'Bedroom Lamp',
+      room: 'Bedroom',
+      type: 'wiz',
+      ip: '',
+      on: false,
+      brightness: 55,
+      temp: 2700,
+      rgb: null,
+      onShortcut: 'Bedroom Lamp On',
+      offShortcut: 'Bedroom Lamp Off',
+      webhookOn: '',
+      webhookOff: '',
+      token: ''
+    },
+    {
+      id: 'wiz-desk',
+      name: 'Desk Strip',
+      room: 'Workspace',
+      type: 'wiz',
+      ip: '',
+      on: true,
+      brightness: 70,
+      temp: 4500,
+      rgb: null,
+      onShortcut: 'Desk Strip On',
+      offShortcut: 'Desk Strip Off',
+      webhookOn: '',
+      webhookOff: '',
+      token: ''
     }
+  ],
+  scenes: [
+    { id: 'sc-morning', name: 'Morning', icon: '☀️', actions: { 'wiz-living': { on: true, brightness: 100, temp: 5200 }, 'wiz-desk': { on: true, brightness: 90, temp: 5000 } } },
+    { id: 'sc-relax', name: 'Relax', icon: '🕯️', actions: { 'wiz-living': { on: true, brightness: 45, temp: 2400 }, 'wiz-bedroom': { on: true, brightness: 35, temp: 2200 }, 'wiz-desk': { on: false } } },
+    { id: 'sc-movie', name: 'Movie Night', icon: '🎬', actions: { 'wiz-living': { on: true, brightness: 18, temp: 2300 }, 'wiz-desk': { on: true, brightness: 20, rgb: [60, 90, 255] } } },
+    { id: 'sc-off', name: 'All Lights Off', icon: '🌙', allOff: true }
+  ]
+};
 
-    function getDefaultState() {
-      return {
-        settings: {
-          homeName: 'My Home',
-          theme: 'dark',
-          wallpaper: 'twilight',
-          controlMode: 'demo', // 'demo' | 'shortcuts' | 'webhook'
-          openLockModalOnTap: true,
-          confirmBeforeUnlock: true
-        },
-        activeView: 'all',
-        activeSceneId: null,
-        rooms: [
-          { id: 'entryway', name: 'Entryway', icon: 'door' },
-          { id: 'living', name: 'Living Room', icon: 'sofa' },
-          { id: 'bedroom', name: 'Bedroom', icon: 'bed' },
-          { id: 'workspace', name: 'Workspace', icon: 'desk' }
-        ],
-        devices: [
-          {
-            id: 'paloma_door', name: 'Paloma Front Door', roomId: 'entryway', type: 'lock', featured: true,
-            locked: true, battery: 88, accessBadge: 'Tuya Wi-Fi', lastChanged: '10:14 PM',
-            confirmUnlock: true,
-            shortcutOn: 'Unlock Paloma Door', shortcutOff: 'Lock Paloma Door', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '{"entity_id":"lock.paloma_front_door"}'
-          },
-          {
-            id: 'wiz_living', name: 'Philips WiZ Living Lamp', roomId: 'living', type: 'light', colorCapable: true,
-            on: true, brightness: 80, kelvin: 2700, color: '#fbbf24', swatch: 'Warm',
-            shortcutOn: 'WiZ Living Lamp On', shortcutOff: 'WiZ Living Lamp Off', shortcutScene: 'Movie Mode',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '{"entity_id":"light.wiz_living_lamp"}'
-          },
-          {
-            id: 'wiz_bedroom', name: 'Philips WiZ Bedroom Lamp', roomId: 'bedroom', type: 'light', colorCapable: false,
-            on: false, brightness: 45, kelvin: 2400, color: '#fde68a', swatch: 'Warm',
-            shortcutOn: 'WiZ Bedroom On', shortcutOff: 'WiZ Bedroom Off', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '{"entity_id":"light.wiz_bedroom_lamp"}'
-          },
-          {
-            id: 'wiz_desk', name: 'Philips WiZ Desk Strip', roomId: 'workspace', type: 'light', colorCapable: true,
-            on: true, brightness: 72, kelvin: 4800, color: '#f8fafc', swatch: 'Focus',
-            shortcutOn: 'WiZ Desk On', shortcutOff: 'WiZ Desk Off', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '{"entity_id":"light.wiz_desk_strip"}'
-          },
-          {
-            id: 'hallway_light', name: 'Entryway Hallway Light', roomId: 'entryway', type: 'light', colorCapable: false,
-            on: true, brightness: 60, kelvin: 3000, color: '#fbbf24', swatch: 'Warm',
-            shortcutOn: 'Hallway Light On', shortcutOff: 'Hallway Light Off', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: ''
-          },
-          {
-            id: 'living_ac', name: 'Living Room AC', roomId: 'living', type: 'ac',
-            on: true, targetTemp: 23, mode: 'Cool',
-            shortcutOn: 'Living AC On', shortcutOff: 'Living AC Off', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: ''
-          },
-          {
-            id: 'desk_fan', name: 'Desk Fan', roomId: 'workspace', type: 'fan',
-            on: false, speed: 50,
-            shortcutOn: 'Desk Fan On', shortcutOff: 'Desk Fan Off', shortcutScene: '',
-            webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: ''
-          }
-        ],
-        scenes: [
-          {
-            id: 'sc_morning', name: 'Good Morning', icon: 'sun', custom: false,
-            shortcutName: 'Good Morning Scene', webhookUrl: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '',
-            snapshot: { wiz_living: { on: true, brightness: 95, kelvin: 5000 }, hallway_light: { on: true, brightness: 80 }, living_ac: { on: false } }
-          },
-          {
-            id: 'sc_movie', name: 'Movie Night', icon: 'film', custom: false,
-            shortcutName: 'Movie Mode', webhookUrl: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '',
-            snapshot: { wiz_living: { on: true, brightness: 20, color: '#fb7185', swatch: 'Sunset' }, hallway_light: { on: false }, wiz_desk: { on: false }, living_ac: { on: true, targetTemp: 22 } }
-          },
-          {
-            id: 'sc_leave', name: 'Leave Home', icon: 'leave', custom: false,
-            shortcutName: 'Leave Home Scene', webhookUrl: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '',
-            snapshot: { paloma_door: { locked: true }, wiz_living: { on: false }, wiz_bedroom: { on: false }, wiz_desk: { on: false }, hallway_light: { on: false }, living_ac: { on: false }, desk_fan: { on: false } }
-          },
-          {
-            id: 'sc_night', name: 'Good Night', icon: 'moon', custom: false,
-            shortcutName: 'Good Night Scene', webhookUrl: '', webhookMethod: 'POST', webhookToken: '', webhookBody: '',
-            snapshot: { paloma_door: { locked: true }, wiz_living: { on: false }, hallway_light: { on: false }, wiz_desk: { on: false }, wiz_bedroom: { on: true, brightness: 15, kelvin: 2200 } }
-          }
-        ]
-      };
-    }
+const SWATCHES = [
+  { label: 'Warm', temp: 2700, color: '#ffbd69' },
+  { label: 'Day', temp: 5000, color: '#e8f3ff' },
+  { label: 'Coral', rgb: [255, 94, 77], color: '#ff5e4d' },
+  { label: 'Sky', rgb: [56, 170, 255], color: '#38aaff' },
+  { label: 'Mint', rgb: [64, 224, 150], color: '#40e096' }
+];
 
-    let state = loadState();
-    let editMode = false;
+let state = loadState();
+let bridgeOnline = null;
+let editingId = null;
+let pendingUnlockId = null;
+const sliderTimers = {};
+const draggingIds = new Set();
+let toastTimer = null;
+let clockTimer = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return getDefaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.settings || !Array.isArray(parsed.rooms) || !Array.isArray(parsed.devices)) return getDefaultState();
-        return parsed;
-      } catch (e) {
-        return getDefaultState();
-      }
-    }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const parsed = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
 
-    /* =========================================================================
-       3. HARDWARE EXECUTION HELPERS (PLAIN shortcuts:// & WEBHOOK fetch)
-       ========================================================================= */
-    function buildShortcutUrl(name) {
-      const clean = (name || '').trim();
-      if (!clean) return '';
-      return `shortcuts://run-shortcut?name=${encodeURIComponent(clean)}`;
-    }
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
 
-    function launchShortcut(name) {
-      const url = buildShortcutUrl(name);
-      if (!url) {
-        showToast('No Apple Shortcut name configured for this action', true);
-        return;
-      }
-      const a = document.getElementById('shortcutLauncher');
-      a.href = url;
-      a.click();
-      showToast(`Launching Shortcut: "${name}"`);
-    }
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 
-    async function callWebhook(url, method, token, body) {
-      if (!url || !url.trim()) {
-        showToast('No Webhook URL configured for this action', true);
-        return;
-      }
-      try {
-        const headers = {};
-        if (token && token.trim()) headers['Authorization'] = `Bearer ${token.trim()}`;
-        const opts = { method: method || 'POST', headers };
-        if (opts.method === 'POST' && body && body.trim()) {
-          headers['Content-Type'] = 'application/json';
-          opts.body = body.trim();
-        }
-        const res = await fetch(url.trim(), opts);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showToast(`Webhook sent (${res.status})`);
-      } catch (err) {
-        showToast('Webhook blocked/offline (check CORS or HTTPS→HTTP LAN rules)', true);
-      }
-    }
+function getBridgeBase() {
+  const custom = (state.bridgeUrl || '').trim().replace(/\/+$/, '');
+  if (custom) return custom;
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    if (!location.hostname.endsWith('github.io')) return location.origin;
+  }
+  return '';
+}
 
-    function escapeHtml(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
 
-    function showToast(msg, warn = false) {
-      const c = document.getElementById('toastContainer');
-      const el = document.createElement('div');
-      el.className = 'toast' + (warn ? ' warn' : '');
-      el.textContent = msg;
-      c.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 240); }, 2800);
-    }
+function applyAppearance() {
+  document.body.classList.toggle('theme-light', state.theme === 'light');
+  document.body.setAttribute('data-wall', state.wall || 'twilight');
+  document.querySelectorAll('.mode-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  });
+}
 
-    /* =========================================================================
-       4. CLOCK & APPEARANCE
-       ========================================================================= */
-    function updateClock() {
-      const now = new Date();
-      const h = now.getHours();
-      const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const dateStr = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
-      const fullDate = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+function getRooms() {
+  const set = new Set();
+  state.devices.forEach(d => set.add(d.room || 'Other'));
+  return ['All Home', ...Array.from(set)];
+}
 
-      document.getElementById('sidebarClock').textContent = `${dateStr} • ${timeStr}`;
-      document.getElementById('mobileClock').textContent = `${dateStr} • ${timeStr}`;
-      document.getElementById('liveGreeting').textContent = `${greet} • ${state.settings.controlMode.toUpperCase()} mode`;
-      document.getElementById('standbyTime').textContent = timeStr;
-      document.getElementById('standbyDate').textContent = fullDate;
+function setMode(mode) {
+  state.mode = mode;
+  saveState();
+  applyAppearance();
+  renderAll();
+  const labels = {
+    wiz: 'WiZ Bridge mode — real-time local dimming',
+    shortcuts: 'Shortcuts mode — triggers Apple Shortcuts',
+    demo: 'Demo mode — simulated locally',
+    webhook: 'Webhook mode — custom HTTP calls'
+  };
+  showToast(labels[mode] || mode);
+  if (mode === 'wiz') { checkBridgeHealth(); refreshAllStatuses(); }
+}
 
-      const paloma = state.devices.find(d => d.type === 'lock');
-      document.getElementById('standbyLockBtn').innerHTML = `${paloma && !paloma.locked ? ICONS.unlock : ICONS.lock} ${paloma ? (paloma.locked ? 'Door Locked' : 'Door Unlocked') : 'Lock Door'}`;
-      const lightsOn = state.devices.filter(d => d.type === 'light' && d.on).length;
-      document.getElementById('standbyLightsBtn').innerHTML = `${ICONS.light} ${lightsOn ? `Turn Off ${lightsOn} Light${lightsOn > 1 ? 's' : ''}` : 'All Lights Off'}`;
-    }
+function selectRoom(room) {
+  state.selectedRoom = room;
+  saveState();
+  renderAll();
+}
 
-    function applyAppearance() {
-      document.documentElement.setAttribute('data-theme', state.settings.theme);
-      document.documentElement.setAttribute('data-wallpaper', state.settings.wallpaper);
-    }
+function renderNav() {
+  const rooms = getRooms();
+  const sidebar = document.getElementById('sidebarRooms');
+  const mobile = document.getElementById('mobileRooms');
 
-    /* =========================================================================
-       5. DEVICE ACTIONS & SAFETY CONFIRMATION
-       ========================================================================= */
-    function performDeviceToggle(d, skipConfirm = false) {
-      if (d.type === 'lock') {
-        const turningUnlock = d.locked;
-        if (turningUnlock && !skipConfirm && (d.confirmUnlock || state.settings.confirmBeforeUnlock)) {
-          openUnlockConfirmModal(d);
-          return;
-        }
-        d.locked = !d.locked;
-        d.lastChanged = nowShort();
-        saveState();
-        renderAll();
+  sidebar.innerHTML = rooms.map(r => {
+    const count = r === 'All Home' ? state.devices.length : state.devices.filter(d => d.room === r).length;
+    return `<button class="nav-btn ${state.selectedRoom === r ? 'active' : ''}" onclick="selectRoom('${escapeHtml(r)}')">
+      <span>${escapeHtml(r)}</span><span class="count">${count}</span>
+    </button>`;
+  }).join('');
 
-        if (state.settings.controlMode === 'shortcuts') {
-          launchShortcut(d.locked ? d.shortcutOff : d.shortcutOn);
-        } else if (state.settings.controlMode === 'webhook') {
-          callWebhook(d.locked ? d.webhookOff : d.webhookOn, d.webhookMethod, d.webhookToken, d.webhookBody);
-        } else {
-          showToast(`${d.name} ${d.locked ? 'Locked' : 'Unlocked'} (Demo)`);
-        }
-        return;
-      }
+  mobile.innerHTML = rooms.map(r =>
+    `<button class="room-pill ${state.selectedRoom === r ? 'active' : ''}" onclick="selectRoom('${escapeHtml(r)}')">${escapeHtml(r)}</button>`
+  ).join('');
+}
 
-      d.on = !d.on;
-      state.activeSceneId = null;
-      saveState();
-      renderAll();
+function renderSummary() {
+  const wiz = state.devices.filter(d => d.type === 'wiz');
+  const onCount = wiz.filter(d => d.on).length;
+  const locks = state.devices.filter(d => d.type === 'lock');
+  const lockedAll = locks.every(d => d.locked);
 
-      if (state.settings.controlMode === 'shortcuts') {
-        launchShortcut(d.on ? d.shortcutOn : d.shortcutOff);
-      } else if (state.settings.controlMode === 'webhook') {
-        callWebhook(d.on ? d.webhookOn : d.webhookOff, d.webhookMethod, d.webhookToken, d.webhookBody);
-      } else {
-        showToast(`${d.name} turned ${d.on ? 'ON' : 'OFF'} (Demo)`);
-      }
-    }
+  let bridgeDot = 'warn', bridgeText = 'No Bridge URL';
+  const base = getBridgeBase();
+  if (state.mode !== 'wiz') {
+    bridgeDot = 'ok';
+    bridgeText = state.mode === 'shortcuts' ? 'Shortcuts Mode' : state.mode === 'demo' ? 'Demo Mode' : 'Webhook Mode';
+  } else if (!base) {
+    bridgeDot = 'err';
+    bridgeText = 'Open via MAC-IP:8000';
+  } else if (bridgeOnline === true) {
+    bridgeDot = 'ok';
+    bridgeText = 'WiZ Bridge Online';
+  } else if (bridgeOnline === false) {
+    bridgeDot = 'err';
+    bridgeText = 'Bridge Offline';
+  } else {
+    bridgeDot = 'warn';
+    bridgeText = 'Checking Bridge...';
+  }
 
-    function openUnlockConfirmModal(d) {
-      openGenericModal(`
-        <div class="modal-header">
-          <div>
-            <h3 class="modal-title">Unlock ${escapeHtml(d.name)}?</h3>
-            <div class="modal-subtitle">Safety confirmation</div>
-          </div>
-          <button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button>
-        </div>
-        <div class="warn-banner">
-          Some Tuya Wi-Fi smart locks require waking the keypad or pressing the doorbell button before accepting a remote unlock. Apple Shortcuts will also ask for Face ID / Touch ID on iPad.
-        </div>
-        <button class="btn-primary" id="confirmUnlockYes">Unlock Now</button>
-        <button class="seg-btn" style="width:100%;margin-top:8px;" onclick="closeGenericModal()">Cancel</button>
-      `);
-      document.getElementById('confirmUnlockYes').addEventListener('click', () => {
-        closeGenericModal();
-        performDeviceToggle(d, true);
-      });
-    }
+  document.getElementById('pageTitle').textContent = state.selectedRoom;
+  document.getElementById('summaryChips').innerHTML = `
+    <span class="chip"><span class="dot ${onCount ? 'warn' : ''}"></span>${onCount} of ${wiz.length} lights on</span>
+    <span class="chip"><span class="dot ${lockedAll ? 'ok' : 'err'}"></span>${locks.length ? (lockedAll ? 'Doors Locked' : 'Door Unlocked') : 'No Locks'}</span>
+    <span class="chip"><span class="dot ${bridgeDot}"></span>${escapeHtml(bridgeText)}</span>
+  `;
+}
 
-    function activateScene(sceneId) {
-      const s = state.scenes.find(x => x.id === sceneId);
-      if (!s) return;
-      Object.entries(s.snapshot || {}).forEach(([id, patch]) => {
-        const d = state.devices.find(x => x.id === id);
-        if (d) {
-          Object.assign(d, patch);
-          if (d.type === 'lock' && typeof patch.locked === 'boolean') d.lastChanged = nowShort();
-        }
-      });
-      state.activeSceneId = sceneId;
-      saveState();
-      renderAll();
+function renderScenes() {
+  const row = document.getElementById('scenesRow');
+  row.innerHTML = state.scenes.map(sc => `
+    <button class="scene-tile" onclick="runScene('${escapeHtml(sc.id)}')">
+      <span class="scene-ic">${escapeHtml(sc.icon || '✨')}</span>
+      <div>
+        <div class="scene-name">${escapeHtml(sc.name)}</div>
+        <div class="scene-sub">${sc.allOff ? 'Turn off WiZ lamps' : 'Tap to apply'}</div>
+      </div>
+    </button>
+  `).join('');
+}
 
-      if (state.settings.controlMode === 'shortcuts' && s.shortcutName) {
-        launchShortcut(s.shortcutName);
-      } else if (state.settings.controlMode === 'webhook' && s.webhookUrl) {
-        callWebhook(s.webhookUrl, s.webhookMethod, s.webhookToken, s.webhookBody);
-      } else {
-        showToast(`Scene "${s.name}" activated`);
-      }
-    }
+function renderDevices() {
+  const grid = document.getElementById('deviceGrid');
+  const filtered = state.selectedRoom === 'All Home'
+    ? state.devices
+    : state.devices.filter(d => d.room === state.selectedRoom);
 
-    /* =========================================================================
-       6. RENDERING
-       ========================================================================= */
-    function renderAll() {
-      applyAppearance();
-      document.getElementById('sidebarHomeName').textContent = state.settings.homeName;
-      document.getElementById('mobileHomeName').textContent = state.settings.homeName;
+  document.getElementById('devicesHeading').textContent =
+    state.selectedRoom === 'All Home' ? 'All Devices' : state.selectedRoom;
 
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === state.settings.controlMode);
-      });
-
-      const editBtn = document.getElementById('btnEditMode');
-      editBtn.textContent = editMode ? 'Done' : 'Edit';
-      editBtn.classList.toggle('active-mode', editMode);
-
-      renderNav();
-      renderSummaryChips();
-      renderScenes();
-      renderDevices();
-      updateClock();
-    }
-
-    function renderNav() {
-      document.getElementById('sidebarOverviewNav').innerHTML = `
-        <button class="nav-item ${state.activeView === 'all' ? 'active' : ''}" data-view="all">
-          <span class="nav-icon">${ICONS.home}</span>
-          <span class="nav-label">All Rooms</span>
-        </button>
-      `;
-
-      document.getElementById('sidebarRoomsNav').innerHTML = state.rooms.map(r => {
-        const activeCount = state.devices.filter(d => d.roomId === r.id && ((d.type === 'lock' && !d.locked) || (d.type !== 'lock' && d.on))).length;
-        return `
-          <button class="nav-item ${state.activeView === r.id ? 'active' : ''}" data-view="${r.id}">
-            <span class="nav-icon">${ICONS[r.icon] || ICONS.home}</span>
-            <span class="nav-label">${escapeHtml(r.name)}</span>
-            <span class="nav-badge ${activeCount === 0 ? 'zero' : ''}">${activeCount}</span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('mobileRoomPills').innerHTML = [
-        `<button class="room-pill ${state.activeView === 'all' ? 'active' : ''}" data-view="all">All Rooms</button>`,
-        ...state.rooms.map(r => `<button class="room-pill ${state.activeView === r.id ? 'active' : ''}" data-view="${r.id}">${escapeHtml(r.name)}</button>`)
-      ].join('');
-
-      document.querySelectorAll('[data-view]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeView = btn.dataset.view;
-          saveState();
-          renderAll();
-        });
-      });
-
-      const curRoom = state.rooms.find(r => r.id === state.activeView);
-      document.getElementById('pageTitle').textContent = state.activeView === 'all' ? 'Home' : (curRoom ? curRoom.name : 'Home');
-    }
-
-    function renderSummaryChips() {
-      const lightsOn = state.devices.filter(d => d.type === 'light' && d.on).length;
-      const paloma = state.devices.find(d => d.type === 'lock');
-      const isUnlocked = paloma && !paloma.locked;
-
-      document.getElementById('summaryChips').innerHTML = `
-        <button class="status-chip" id="chipLightsToggle">
-          <div class="chip-icon" style="color:${lightsOn ? 'var(--accent-amber)' : 'var(--text-muted)'}">${ICONS.light}</div>
-          <div class="chip-meta">
-            <span class="chip-value">${lightsOn} Lights On</span>
-            <span class="chip-label">${lightsOn ? 'Tap to turn all off' : 'All lights off'}</span>
-          </div>
-        </button>
-        <button class="status-chip" id="chipPalomaBadge">
-          <div class="chip-icon" style="color:${isUnlocked ? 'var(--accent-red)' : 'var(--accent-green)'}">${isUnlocked ? ICONS.unlock : ICONS.lock}</div>
-          <div class="chip-meta">
-            <span class="chip-value">${paloma ? (paloma.locked ? 'Locked' : 'Unlocked') : 'No Lock'}</span>
-            <span class="chip-label">${paloma ? escapeHtml(paloma.name) : ''}</span>
-          </div>
-        </button>
-      `;
-
-      document.getElementById('chipLightsToggle').addEventListener('click', () => {
-        if (!lightsOn) return showToast('All lights are already off');
-        state.devices.forEach(d => { if (d.type === 'light') d.on = false; });
-        saveState(); renderAll(); showToast('All lights turned off');
-      });
-      document.getElementById('chipPalomaBadge').addEventListener('click', () => {
-        if (paloma) openDeviceDetailModal(paloma.id);
-      });
-    }
-
-    function renderScenes() {
-      const el = document.getElementById('scenesRow');
-      el.innerHTML = state.scenes.map(s => `
-        <button class="scene-card ${state.activeSceneId === s.id ? 'active' : ''}" data-scene="${s.id}">
-          <span class="scene-icon">${ICONS[s.icon] || ICONS.sparkle}</span>
-          <span>${escapeHtml(s.name)}</span>
-          ${editMode && s.custom ? `<span class="scene-del-btn" data-del-scene="${s.id}">×</span>` : ''}
-        </button>
-      `).join('');
-
-      el.querySelectorAll('[data-scene]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          if (e.target.dataset.delScene) {
-            e.stopPropagation();
-            state.scenes = state.scenes.filter(x => x.id !== e.target.dataset.delScene);
-            saveState(); renderAll(); return;
-          }
-          activateScene(btn.dataset.scene);
-        });
-      });
-    }
-
-    function getDeviceStatusText(d) {
-      if (d.type === 'lock') return `${d.locked ? 'Locked' : 'Unlocked'} • ${d.lastChanged || 'Now'}`;
-      if (d.type === 'light') return d.on ? `${d.brightness}% • ${d.kelvin}K` : 'Off';
-      if (d.type === 'ac') return d.on ? `${d.mode} • ${d.targetTemp}°C` : 'Off';
-      if (d.type === 'fan') return d.on ? `${d.speed}% Speed` : 'Off';
-      return d.on ? 'On' : 'Off';
-    }
-
-    function renderDeviceTile(d) {
-      const isLock = d.type === 'lock';
-      const isOn = isLock ? !d.locked : !!d.on;
-      const accentStyle = isLock
-        ? (d.locked ? 'background:rgba(52,211,153,0.2);color:#34d399;' : 'background:rgba(248,113,113,0.22);color:#dc2626;')
-        : (isOn && d.type === 'light' ? `background:${d.color || '#fbbf24'}38;color:${d.color || '#d97706'};` : (isOn ? 'background:rgba(56,189,248,0.22);color:#0284c7;' : ''));
-
+  grid.innerHTML = filtered.map(d => {
+    if (d.type === 'lock') {
+      const cls = d.locked ? 'lock-locked' : 'lock-unlocked';
+      const statusText = d.locked ? 'Locked' : 'Unlocked';
       return `
-        <div class="device-tile ${isOn ? 'is-on' : ''} ${d.type === 'light' ? 'light-glow' : ''} ${d.featured && isLock ? 'featured-lock' : ''}" data-id="${d.id}">
-          <div class="device-tile-top">
-            <div class="device-icon-circle" style="${accentStyle}">${isLock ? (d.locked ? ICONS.lock : ICONS.unlock) : (ICONS[d.type] || ICONS.light)}</div>
-            <button class="tile-more-btn" aria-label="Device Controls">${ICONS.more}</button>
-          </div>
-          <div class="device-info">
-            <div class="device-name">${escapeHtml(d.name)}</div>
-            <div class="device-status">${escapeHtml(getDeviceStatusText(d))}</div>
-            ${isLock ? `
-              <div class="tile-badges">
-                <span class="mini-badge">${d.battery ?? 88}% Battery</span>
-                <span class="mini-badge">${escapeHtml(d.accessBadge || 'Tuya Wi-Fi')}</span>
+        <article class="card featured-lock ${cls}">
+          <div class="card-top">
+            <div class="card-ident">
+              <div class="device-ic">${d.locked ? '🔒' : '🔓'}</div>
+              <div>
+                <div class="card-title">${escapeHtml(d.name)}</div>
+                <div class="card-meta">
+                  <span>${escapeHtml(d.room)}</span>
+                  <span class="badge ${d.locked ? 'ok' : ''}">${statusText}</span>
+                  <span class="badge">Tuya Wi-Fi</span>
+                  <span class="badge">Battery ${d.battery ?? 88}%</span>
+                </div>
               </div>
-            ` : ''}
+            </div>
+            <button class="edit-btn" title="Edit" onclick="openDeviceModal('${escapeHtml(d.id)}')">&#x22EF;</button>
           </div>
-        </div>
-      `;
+          <div class="power-row">
+            <button class="pwr-btn unlock-btn" onclick="requestUnlock('${escapeHtml(d.id)}')">Unlock</button>
+            <button class="pwr-btn lock-btn" onclick="triggerLock('${escapeHtml(d.id)}')">Lock</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-dim);">
+            Runs via Apple Shortcuts (<code>${escapeHtml(d.onShortcut || 'Unlock Paloma Door')}</code> / <code>${escapeHtml(d.offShortcut || 'Lock Paloma Door')}</code>)
+          </div>
+        </article>`;
     }
 
-    function renderDevices() {
-      const container = document.getElementById('devicesContainer');
-      const roomsToRender = state.activeView === 'all' ? state.rooms : state.rooms.filter(r => r.id === state.activeView);
-
-      container.innerHTML = roomsToRender.map(r => {
-        const list = state.devices.filter(d => d.roomId === r.id);
-        if (!list.length && state.activeView === 'all' && !editMode) return '';
-        return `
-          <div class="room-section">
-            <div class="section-header">
-              <h2 class="section-title">${escapeHtml(r.name)}</h2>
-              ${editMode ? `<button class="btn-pill" style="min-height:34px;padding:0 12px;font-size:12px;color:var(--accent-red);" data-del-room="${r.id}">Delete Room</button>` : ''}
-            </div>
-            <div class="devices-grid">
-              ${list.length ? list.map(renderDeviceTile).join('') : `<p style="color:var(--text-secondary);font-size:14px;">No devices in this room yet.</p>`}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('[data-del-room]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const rid = btn.dataset.delRoom;
-          state.rooms = state.rooms.filter(r => r.id !== rid);
-          state.devices = state.devices.filter(d => d.roomId !== rid);
-          if (state.activeView === rid) state.activeView = 'all';
-          saveState(); renderAll(); showToast('Room deleted');
-        });
-      });
-
-      container.querySelectorAll('.device-tile').forEach(tile => {
-        const d = state.devices.find(x => x.id === tile.dataset.id);
-        if (!d) return;
-        tile.addEventListener('click', (e) => {
-          if (e.target.closest('.tile-more-btn') || editMode) {
-            openDeviceDetailModal(d.id);
-            return;
-          }
-          if (d.type === 'lock' && state.settings.openLockModalOnTap) {
-            openDeviceDetailModal(d.id);
-            return;
-          }
-          performDeviceToggle(d);
-        });
-      });
-    }
-
-    /* =========================================================================
-       7. DEVICE DETAIL & CONNECTIONS MODAL
-       ========================================================================= */
-    function openDeviceDetailModal(id) {
-      const d = state.devices.find(x => x.id === id);
-      if (!d) return;
-      const isLock = d.type === 'lock';
-      const roomOpts = state.rooms.map(r => `<option value="${r.id}" ${r.id === d.roomId ? 'selected' : ''}>${escapeHtml(r.name)}</option>`).join('');
-
-      let primaryControls = '';
-      if (isLock) {
-        primaryControls = `
-          <div class="warn-banner">
-            Tuya Wi-Fi locks like Paloma typically require waking the keypad or pressing the doorbell button before remote unlock on certain models. Apple Shortcuts will prompt for Face ID / Touch ID on iPad.
-          </div>
-          <div class="control-group">
-            <div class="control-label"><span>Battery</span><span>${d.battery ?? 88}%</span></div>
-            <div class="battery-bar"><div class="battery-fill" style="width:${d.battery ?? 88}%;"></div></div>
-          </div>
-          <button class="btn-primary" id="btnLockBig">${d.locked ? 'Unlock Paloma Door' : 'Lock Paloma Door'}</button>
-          <div class="checkbox-row" style="margin-top:8px;">
-            <span>Confirm before unlocking</span>
-            <input type="checkbox" id="chkConfirmUnlock" ${d.confirmUnlock !== false ? 'checked' : ''} />
-          </div>
-        `;
-      } else if (d.type === 'light') {
-        primaryControls = `
-          <div class="control-group">
-            <div class="control-label"><span>Brightness</span><span id="lblBright">${d.on ? d.brightness : 0}%</span></div>
-            <input type="range" class="apple-slider" id="ctrlBright" min="1" max="100" value="${d.brightness}" />
-          </div>
-          <div class="control-group">
-            <div class="control-label"><span>Color Temperature</span><span id="lblKelvin">${d.kelvin}K</span></div>
-            <input type="range" class="apple-slider temp-slider" id="ctrlKelvin" min="2200" max="6500" step="100" value="${d.kelvin}" />
-          </div>
-          ${d.colorCapable !== false ? `
-          <div class="control-group">
-            <div class="control-label"><span>WiZ Quick Presets</span></div>
-            <div class="swatch-row">
-              ${WIZ_SWATCHES.map(sw => `<button class="swatch-btn ${d.swatch === sw.id ? 'selected' : ''}" data-swatch="${sw.id}"><span class="swatch-dot" style="background:${sw.color};"></span>${sw.label}</button>`).join('')}
-            </div>
-          </div>` : ''}
-          <button class="btn-primary" id="btnLightBig">${d.on ? 'Turn Off Lamp' : 'Turn On Lamp'}</button>
-        `;
-      } else if (d.type === 'ac') {
-        primaryControls = `
-          <div class="ac-dial">
-            <button class="ac-step-btn" id="acMinus">−</button>
-            <div class="ac-temp-display" id="acTempLbl">${d.targetTemp}°C</div>
-            <button class="ac-step-btn" id="acPlus">+</button>
-          </div>
-          <button class="btn-primary" id="btnLightBig">${d.on ? 'Turn Off AC' : 'Turn On AC'}</button>
-        `;
-      } else {
-        primaryControls = `<button class="btn-primary" id="btnLightBig">${d.on ? 'Turn Off' : 'Turn On'}</button>`;
-      }
-
-      const onUrl = buildShortcutUrl(d.shortcutOn);
-      const offUrl = buildShortcutUrl(d.shortcutOff);
-
-      document.getElementById('deviceModalSheet').innerHTML = `
-        <div class="modal-header">
-          <div>
-            <h3 class="modal-title">${escapeHtml(d.name)}</h3>
-            <div class="modal-subtitle">${escapeHtml(getDeviceStatusText(d))}</div>
-          </div>
-          <button class="icon-btn" id="closeDevModal">${ICONS.close}</button>
-        </div>
-
-        ${primaryControls}
-
-        <!-- Connections Section -->
-        <div class="conn-box">
-          <h4 class="conn-title">Apple Shortcuts (shortcuts://)</h4>
-          <div class="form-field">
-            <label>${isLock ? 'Shortcut Name (Unlock)' : 'Shortcut Name (Turn On)'}</label>
-            <input class="form-input" id="scOn" value="${escapeHtml(d.shortcutOn || '')}" placeholder="Exact Shortcut name" />
-            <div class="url-preview"><span id="prevOn">${escapeHtml(onUrl || 'Enter a shortcut name')}</span></div>
-            <a class="btn-shortcut" id="runOnLink" href="${escapeHtml(onUrl || '#')}">Run ${isLock ? 'Unlock' : 'On'} Shortcut</a>
-          </div>
-          <div class="form-field" style="margin-top:12px;">
-            <label>${isLock ? 'Shortcut Name (Lock)' : 'Shortcut Name (Turn Off)'}</label>
-            <input class="form-input" id="scOff" value="${escapeHtml(d.shortcutOff || '')}" placeholder="Exact Shortcut name" />
-            <div class="url-preview"><span id="prevOff">${escapeHtml(offUrl || 'Enter a shortcut name')}</span></div>
-            <a class="btn-shortcut" id="runOffLink" href="${escapeHtml(offUrl || '#')}">Run ${isLock ? 'Lock' : 'Off'} Shortcut</a>
-          </div>
-          ${!isLock ? `
-          <div class="form-field" style="margin-top:12px;margin-bottom:0;">
-            <label>Optional Scene / Preset Shortcut (e.g., Movie Mode)</label>
-            <input class="form-input" id="scScene" value="${escapeHtml(d.shortcutScene || '')}" placeholder="Optional WiZ preset shortcut" />
-          </div>` : ''}
-        </div>
-
-        <div class="conn-box">
-          <h4 class="conn-title">HTTP Webhook / Home Assistant API</h4>
-          <div class="form-field">
-            <label>${isLock ? 'Unlock Webhook URL' : 'On Webhook URL'}</label>
-            <input class="form-input" id="whOn" value="${escapeHtml(d.webhookOn || '')}" placeholder="http://homeassistant.local:8123/api/services/..." />
-          </div>
-          <div class="form-field">
-            <label>${isLock ? 'Lock Webhook URL' : 'Off Webhook URL'}</label>
-            <input class="form-input" id="whOff" value="${escapeHtml(d.webhookOff || '')}" placeholder="http://homeassistant.local:8123/api/services/..." />
-          </div>
-          <div style="display:flex;gap:8px;" class="form-field">
-            <div style="width:110px;">
-              <label>Method</label>
-              <select class="form-select" id="whMethod">
-                <option value="POST" ${d.webhookMethod === 'POST' ? 'selected' : ''}>POST</option>
-                <option value="GET" ${d.webhookMethod === 'GET' ? 'selected' : ''}>GET</option>
-              </select>
-            </div>
-            <div style="flex:1;">
-              <label>Bearer Token (Optional)</label>
-              <input class="form-input" id="whToken" value="${escapeHtml(d.webhookToken || '')}" placeholder="Long-lived access token" />
+    const ipBadge = d.ip ? `<span class="badge ok">${escapeHtml(d.ip)}</span>` : `<span class="badge">No IP</span>`;
+    return `
+      <article class="card ${d.on ? 'is-on' : ''}" id="card-${escapeHtml(d.id)}">
+        <div class="card-top">
+          <div class="card-ident">
+            <div class="device-ic">💡</div>
+            <div>
+              <div class="card-title">${escapeHtml(d.name)}</div>
+              <div class="card-meta">
+                <span>${escapeHtml(d.room)}</span>
+                ${ipBadge}
+              </div>
             </div>
           </div>
-          <div class="form-field" style="margin-bottom:0;">
-            <label>JSON Body (Optional)</label>
-            <textarea class="form-textarea" id="whBody">${escapeHtml(d.webhookBody || '')}</textarea>
+          <button class="edit-btn" title="Edit" onclick="openDeviceModal('${escapeHtml(d.id)}')">&#x22EF;</button>
+        </div>
+
+        <div class="power-row">
+          <button class="pwr-btn ${d.on ? 'active-on' : ''}" onclick="setLampPower('${escapeHtml(d.id)}', true)">ON</button>
+          <button class="pwr-btn ${!d.on ? 'active-off' : ''}" onclick="setLampPower('${escapeHtml(d.id)}', false)">OFF</button>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <span>Brightness</span>
+            <span class="slider-val" id="bval-${escapeHtml(d.id)}">${d.on ? d.brightness : 0}%</span>
+          </div>
+          <input class="wiz-slider" type="range" min="10" max="100" value="${d.brightness || 80}"
+            oninput="onBrightnessInput('${escapeHtml(d.id)}', +this.value, false)"
+            onchange="onBrightnessInput('${escapeHtml(d.id)}', +this.value, true)"
+            onpointerdown="draggingIds.add('${escapeHtml(d.id)}')"
+            onpointerup="draggingIds.delete('${escapeHtml(d.id)}')"
+            onpointercancel="draggingIds.delete('${escapeHtml(d.id)}')" />
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <span>Color Temp</span>
+            <span class="slider-val" id="kval-${escapeHtml(d.id)}">${d.rgb ? 'RGB' : (d.temp || 3200) + 'K'}</span>
+          </div>
+          <input class="wiz-slider kelvin" type="range" min="2200" max="6500" step="100" value="${d.temp || 3200}"
+            oninput="onTempInput('${escapeHtml(d.id)}', +this.value, false)"
+            onchange="onTempInput('${escapeHtml(d.id)}', +this.value, true)"
+            onpointerdown="draggingIds.add('${escapeHtml(d.id)}')"
+            onpointerup="draggingIds.delete('${escapeHtml(d.id)}')"
+            onpointercancel="draggingIds.delete('${escapeHtml(d.id)}')" />
+        </div>
+
+        <div class="quick-row">
+          <div class="swatches">
+            ${SWATCHES.map(sw => `<button class="swatch" title="${sw.label}" style="background:${sw.color};" onclick='applySwatch("${escapeHtml(d.id)}", ${JSON.stringify(sw)})'></button>`).join('')}
+          </div>
+          <div style="display:flex;gap:4px;">
+            <button class="preset-btn" onclick="onBrightnessInput('${escapeHtml(d.id)}', 25, true)">25%</button>
+            <button class="preset-btn" onclick="onBrightnessInput('${escapeHtml(d.id)}', 50, true)">50%</button>
+            <button class="preset-btn" onclick="onBrightnessInput('${escapeHtml(d.id)}', 100, true)">100%</button>
           </div>
         </div>
+      </article>`;
+  }).join('');
+}
 
-        <div class="conn-box">
-          <div class="form-field"><label>Device Name</label><input class="form-input" id="devNameEdit" value="${escapeHtml(d.name)}" /></div>
-          <div class="form-field"><label>Room</label><select class="form-select" id="devRoomEdit">${roomOpts}</select></div>
-          <button class="btn-primary" id="btnSaveDev">Save Settings</button>
-          <button class="btn-danger" id="btnDeleteDev">Delete Device</button>
-        </div>
-      `;
+function renderAll() {
+  applyAppearance();
+  renderNav();
+  renderSummary();
+  renderScenes();
+  renderDevices();
+}
 
-      document.getElementById('deviceModal').classList.add('open');
-      document.getElementById('closeDevModal').addEventListener('click', closeDeviceModal);
+/* Bridge & Device Actions */
+function sendWizBridge(ip, body, immediate) {
+  const base = getBridgeBase();
+  if (!base) { showToast('Open from http://MAC-IP:8000 or set Bridge URL in Settings'); return; }
+  if (!ip) { showToast('Assign a bulb IP first (tap 🔍 Scan WiZ Bulbs)'); return; }
 
-      // Live preview update for shortcut inputs
-      document.getElementById('scOn').addEventListener('input', (e) => {
-        const u = buildShortcutUrl(e.target.value);
-        document.getElementById('prevOn').textContent = u || 'Enter a shortcut name';
-        document.getElementById('runOnLink').href = u || '#';
-      });
-      document.getElementById('scOff').addEventListener('input', (e) => {
-        const u = buildShortcutUrl(e.target.value);
-        document.getElementById('prevOff').textContent = u || 'Enter a shortcut name';
-        document.getElementById('runOffLink').href = u || '#';
-      });
-
-      const blb = document.getElementById('btnLockBig');
-      if (blb) blb.addEventListener('click', () => { performDeviceToggle(d); closeDeviceModal(); });
-      const btl = document.getElementById('btnLightBig');
-      if (btl) btl.addEventListener('click', () => { performDeviceToggle(d); openDeviceDetailModal(d.id); });
-
-      const cku = document.getElementById('chkConfirmUnlock');
-      if (cku) cku.addEventListener('change', (e) => { d.confirmUnlock = e.target.checked; saveState(); });
-
-      const cb = document.getElementById('ctrlBright');
-      if (cb) cb.addEventListener('input', (e) => { d.brightness = Number(e.target.value); d.on = true; document.getElementById('lblBright').textContent = d.brightness + '%'; saveState(); renderAll(); });
-      const ck = document.getElementById('ctrlKelvin');
-      if (ck) ck.addEventListener('input', (e) => { d.kelvin = Number(e.target.value); d.on = true; document.getElementById('lblKelvin').textContent = d.kelvin + 'K'; saveState(); renderAll(); });
-
-      document.querySelectorAll('[data-swatch]').forEach(btn => btn.addEventListener('click', () => {
-        const sw = WIZ_SWATCHES.find(x => x.id === btn.dataset.swatch);
-        if (sw) { d.swatch = sw.id; d.color = sw.color; d.kelvin = sw.kelvin; d.on = true; saveState(); renderAll(); openDeviceDetailModal(d.id); }
-      }));
-
-      const acm = document.getElementById('acMinus');
-      const acp = document.getElementById('acPlus');
-      if (acm) acm.addEventListener('click', () => { d.targetTemp = Math.max(16, d.targetTemp - 1); d.on = true; saveState(); renderAll(); document.getElementById('acTempLbl').textContent = d.targetTemp + '°C'; });
-      if (acp) acp.addEventListener('click', () => { d.targetTemp = Math.min(30, d.targetTemp + 1); d.on = true; saveState(); renderAll(); document.getElementById('acTempLbl').textContent = d.targetTemp + '°C'; });
-
-      document.getElementById('btnSaveDev').addEventListener('click', () => {
-        d.name = document.getElementById('devNameEdit').value.trim() || d.name;
-        d.roomId = document.getElementById('devRoomEdit').value;
-        d.shortcutOn = document.getElementById('scOn').value.trim();
-        d.shortcutOff = document.getElementById('scOff').value.trim();
-        if (document.getElementById('scScene')) d.shortcutScene = document.getElementById('scScene').value.trim();
-        d.webhookOn = document.getElementById('whOn').value.trim();
-        d.webhookOff = document.getElementById('whOff').value.trim();
-        d.webhookMethod = document.getElementById('whMethod').value;
-        d.webhookToken = document.getElementById('whToken').value.trim();
-        d.webhookBody = document.getElementById('whBody').value.trim();
-        saveState(); renderAll(); closeDeviceModal(); showToast('Device settings saved');
-      });
-
-      document.getElementById('btnDeleteDev').addEventListener('click', () => {
-        state.devices = state.devices.filter(x => x.id !== d.id);
-        saveState(); renderAll(); closeDeviceModal(); showToast('Device removed');
-      });
-    }
-
-    function closeDeviceModal() { document.getElementById('deviceModal').classList.remove('open'); }
-    function openGenericModal(html) {
-      document.getElementById('genericModalSheet').innerHTML = html;
-      document.getElementById('genericModal').classList.add('open');
-    }
-    function closeGenericModal() { document.getElementById('genericModal').classList.remove('open'); }
-
-    /* =========================================================================
-       8. ADD DEVICE / ROOM / SCENE, SETUP GUIDE & SETTINGS
-       ========================================================================= */
-    function openAddDeviceModal() {
-      const roomOpts = state.rooms.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
-      openGenericModal(`
-        <div class="modal-header"><h3 class="modal-title">Add Accessory</h3><button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button></div>
-        <div class="form-field"><label>Name</label><input class="form-input" id="ndName" placeholder="e.g. Balcony WiZ Lamp" /></div>
-        <div class="form-field"><label>Room</label><select class="form-select" id="ndRoom">${roomOpts}</select></div>
-        <div class="form-field"><label>Type</label>
-          <select class="form-select" id="ndType">
-            <option value="light">Light (Philips WiZ / Smart Bulb)</option>
-            <option value="lock">Smart Lock (Paloma / Tuya)</option>
-            <option value="plug">Smart Plug / Switch</option>
-            <option value="ac">AC / Climate</option>
-            <option value="fan">Fan</option>
-          </select>
-        </div>
-        <button class="btn-primary" id="btnAddDevSave">Add Device</button>
-      `);
-      document.getElementById('btnAddDevSave').addEventListener('click', () => {
-        const name = document.getElementById('ndName').value.trim();
-        if (!name) return showToast('Enter a device name', true);
-        const type = document.getElementById('ndType').value;
-        state.devices.push({
-          id: 'd_' + Date.now(), name, roomId: document.getElementById('ndRoom').value, type,
-          on: false, locked: true, battery: 90, brightness: 80, kelvin: 2700, color: '#fbbf24', swatch: 'Warm', colorCapable: true,
-          targetTemp: 23, mode: 'Cool', speed: 50, lastChanged: nowShort(),
-          shortcutOn: '', shortcutOff: '', shortcutScene: '', webhookOn: '', webhookOff: '', webhookMethod: 'POST', webhookToken: '', webhookBody: ''
-        });
-        saveState(); closeGenericModal(); renderAll(); showToast(`Added "${name}"`);
-      });
-    }
-
-    function openAddRoomModal() {
-      openGenericModal(`
-        <div class="modal-header"><h3 class="modal-title">Add Room</h3><button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button></div>
-        <div class="form-field"><label>Room Name</label><input class="form-input" id="nrName" placeholder="e.g. Balcony" /></div>
-        <button class="btn-primary" id="btnSaveRoom">Create Room</button>
-      `);
-      document.getElementById('btnSaveRoom').addEventListener('click', () => {
-        const name = document.getElementById('nrName').value.trim();
-        if (!name) return showToast('Enter a room name', true);
-        state.rooms.push({ id: 'r_' + Date.now(), name, icon: 'home' });
-        saveState(); closeGenericModal(); renderAll(); showToast(`Created "${name}"`);
-      });
-    }
-
-    function openNewSceneModal() {
-      openGenericModal(`
-        <div class="modal-header"><h3 class="modal-title">New Scene Snapshot</h3><button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button></div>
-        <div class="form-field"><label>Scene Name</label><input class="form-input" id="nsName" placeholder="e.g. Cozy Evening" /></div>
-        <div class="form-field"><label>Apple Shortcut Name (Optional)</label><input class="form-input" id="nsSc" placeholder="Exact Shortcut name" /></div>
-        <button class="btn-primary" id="btnSaveScene">Save Scene</button>
-      `);
-      document.getElementById('btnSaveScene').addEventListener('click', () => {
-        const name = document.getElementById('nsName').value.trim();
-        if (!name) return showToast('Enter a scene name', true);
-        const snap = {};
-        state.devices.forEach(d => {
-          snap[d.id] = d.type === 'lock' ? { locked: d.locked } : { on: d.on };
-        });
-        state.scenes.push({ id: 'sc_' + Date.now(), name, icon: 'sparkle', custom: true, shortcutName: document.getElementById('nsSc').value.trim(), snapshot: snap });
-        saveState(); closeGenericModal(); renderAll(); showToast(`Saved scene "${name}"`);
-      });
-    }
-
-    function openSetupGuideModal(tab = 'wiz') {
-      const content = {
-        wiz: `
-          <div class="guide-step"><strong>1. Apple Shortcuts Path (No Server):</strong> Open the <b>WiZ V2</b> app → choose a lamp or scene (Power Toggle / Brightness / Play Scene) → tap <b>Add to Siri</b>. Give it an exact name like <code>WiZ Living Lamp On</code> and <code>WiZ Living Lamp Off</code> matching your tile's Connections section.</div>
-          <div class="guide-step"><strong>2. Home Assistant Local Path:</strong> In WiZ V2 go to <b>Settings → Security</b> and turn on <b>Allow local communication</b>. Home Assistant auto-discovers your lamps on Wi-Fi. Then paste your Home Assistant REST API URL and Long-Lived Bearer Token into the tile's Webhook fields.</div>
-        `,
-        paloma: `
-          <div class="guide-step"><strong>1. Pair on Tuya Ecosystem:</strong> Pair your <b>Paloma Smart Door</b> lock in the <b>Tuya Smart</b> or <b>Smart Life</b> app using 2.4 GHz Wi-Fi.</div>
-          <div class="guide-step"><strong>2. Add to Siri / Shortcuts:</strong> Inside Tuya Smart / Smart Life, go to <b>Scene → Tap-to-Run</b>, create actions for Unlock/Lock, and tap <b>Add to Siri</b>. Match the exact names (<code>Unlock Paloma Door</code> / <code>Lock Paloma Door</code>) in this dashboard.</div>
-          <div class="guide-step"><strong>3. Security Behavior:</strong> Many Wi-Fi Tuya locks only accept remote unlock after someone wakes the keypad or presses the bell button. iPadOS also asks for Face ID / Touch ID confirmation when running a door-unlock shortcut.</div>
-        `,
-        ipad: `
-          <div class="guide-step"><strong>1. Host the File:</strong> Safari on iPad does not run local <code>.html</code> files directly from the Files app. Upload this downloaded <code>index.html</code> to <b>GitHub Pages</b> or serve it from a local HTTP server on your Wi-Fi.</div>
-          <div class="guide-step"><strong>2. Add to Home Screen:</strong> Open the hosted URL in iPad Safari → tap <b>Share → View More → Add to Home Screen</b> → keep <b>Open as Web App</b> turned ON → tap <b>Add</b>.</div>
-          <div class="guide-step"><strong>3. Switch to Live Mode:</strong> Once your shortcuts or webhooks are set, toggle the top header switch from <b>Demo</b> to <b>Shortcuts</b> or <b>Webhook</b>.</div>
-        `
-      }[tab];
-
-      openGenericModal(`
-        <div class="modal-header"><h3 class="modal-title">Setup Guide</h3><button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button></div>
-        <div class="seg-row" style="margin-bottom:14px;">
-          <button class="seg-btn ${tab === 'wiz' ? 'active' : ''}" onclick="openSetupGuideModal('wiz')">Philips WiZ</button>
-          <button class="seg-btn ${tab === 'paloma' ? 'active' : ''}" onclick="openSetupGuideModal('paloma')">Paloma Door</button>
-          <button class="seg-btn ${tab === 'ipad' ? 'active' : ''}" onclick="openSetupGuideModal('ipad')">iPad Full Screen</button>
-        </div>
-        ${content}
-      `);
-    }
-
-    function openSettingsModal() {
-      const wps = [
-        { id: 'twilight', label: 'Twilight', bg: 'linear-gradient(135deg,#1e293b,#4f46e5)' },
-        { id: 'sunset', label: 'Sunset', bg: 'linear-gradient(135deg,#f97316,#e11d48)' },
-        { id: 'forest', label: 'Forest', bg: 'linear-gradient(135deg,#064e3b,#10b981)' },
-        { id: 'arctic', label: 'Arctic', bg: 'linear-gradient(135deg,#0284c7,#22d3ee)' },
-        { id: 'obsidian', label: 'Obsidian', bg: 'linear-gradient(135deg,#334155,#090a0d)' }
-      ];
-      openGenericModal(`
-        <div class="modal-header"><h3 class="modal-title">Settings</h3><button class="icon-btn" onclick="closeGenericModal()">${ICONS.close}</button></div>
-        <div class="control-group">
-          <div class="control-label"><span>Theme</span></div>
-          <div class="seg-row">
-            <button class="seg-btn ${state.settings.theme === 'dark' ? 'active' : ''}" id="stDark">Dark Glass</button>
-            <button class="seg-btn ${state.settings.theme === 'light' ? 'active' : ''}" id="stLight">Light Glass</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <div class="control-label"><span>Ambient Wallpaper</span></div>
-          <div class="wallpaper-grid">
-            ${wps.map(w => `<button class="wp-card ${state.settings.wallpaper === w.id ? 'selected' : ''}" style="background:${w.bg};" data-wp="${w.id}">${w.label}</button>`).join('')}
-          </div>
-        </div>
-        <div class="checkbox-row">
-          <span>Open detail modal on lock tap</span>
-          <input type="checkbox" id="stLockModal" ${state.settings.openLockModalOnTap ? 'checked' : ''} />
-        </div>
-        <button class="btn-primary" style="margin-top:14px;" id="btnDownloadHtml">Download index.html</button>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="seg-btn" id="btnExportJson">Export JSON</button>
-          <button class="seg-btn" id="btnImportJson">Import JSON</button>
-        </div>
-        <button class="btn-danger" id="btnResetAll">Reset to Defaults</button>
-      `);
-
-      document.getElementById('stDark').addEventListener('click', () => { state.settings.theme = 'dark'; saveState(); renderAll(); openSettingsModal(); });
-      document.getElementById('stLight').addEventListener('click', () => { state.settings.theme = 'light'; saveState(); renderAll(); openSettingsModal(); });
-      document.querySelectorAll('[data-wp]').forEach(b => b.addEventListener('click', () => { state.settings.wallpaper = b.dataset.wp; saveState(); renderAll(); openSettingsModal(); }));
-      document.getElementById('stLockModal').addEventListener('change', (e) => { state.settings.openLockModalOnTap = e.target.checked; saveState(); });
-
-      document.getElementById('btnDownloadHtml').addEventListener('click', () => {
-        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([html], { type: 'text/html' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'index.html';
-        a.click();
-        showToast('Downloaded index.html');
-      });
-      document.getElementById('btnExportJson').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'home-backup.json';
-        a.click();
-      });
-      document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importFileInput').click());
-      document.getElementById('btnResetAll').addEventListener('click', () => {
-        state = getDefaultState(); saveState(); closeGenericModal(); renderAll(); showToast('Reset to defaults');
-      });
-    }
-
-    /* =========================================================================
-       9. INITIALIZATION
-       ========================================================================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('btnSettingsSidebar').innerHTML = ICONS.settings;
-      document.getElementById('btnSettingsMobile').innerHTML = ICONS.settings;
-      document.getElementById('btnStandbyMobile').innerHTML = ICONS.clock;
-      document.getElementById('btnGuideMobile').innerHTML = ICONS.book;
-      document.getElementById('icPlusRoom').innerHTML = ICONS.plus;
-      document.getElementById('icStandby').innerHTML = ICONS.clock;
-      document.getElementById('icGuide').innerHTML = ICONS.book;
-
-      document.getElementById('btnSettingsSidebar').addEventListener('click', openSettingsModal);
-      document.getElementById('btnSettingsMobile').addEventListener('click', openSettingsModal);
-      document.getElementById('btnGuideSidebar').addEventListener('click', () => openSetupGuideModal('wiz'));
-      document.getElementById('btnGuideMobile').addEventListener('click', () => openSetupGuideModal('wiz'));
-      document.getElementById('btnAddDevice').addEventListener('click', openAddDeviceModal);
-      document.getElementById('btnAddRoomSidebar').addEventListener('click', openAddRoomModal);
-      document.getElementById('btnNewScene').addEventListener('click', openNewSceneModal);
-      document.getElementById('btnEditMode').addEventListener('click', () => { editMode = !editMode; renderAll(); });
-
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.settings.controlMode = btn.dataset.mode;
-          saveState(); renderAll();
-          showToast(`Mode: ${btn.dataset.mode.toUpperCase()}`);
-        });
-      });
-
-      const standbyEl = document.getElementById('standbyOverlay');
-      document.getElementById('btnStandbySidebar').addEventListener('click', () => standbyEl.classList.add('open'));
-      document.getElementById('btnStandbyMobile').addEventListener('click', () => standbyEl.classList.add('open'));
-      standbyEl.addEventListener('click', (e) => { if (e.target === standbyEl) standbyEl.classList.remove('open'); });
-
-      document.getElementById('standbyLockBtn').addEventListener('click', () => {
-        const paloma = state.devices.find(d => d.type === 'lock');
-        if (paloma) { performDeviceToggle(paloma); }
-      });
-      document.getElementById('standbyLightsBtn').addEventListener('click', () => {
-        state.devices.forEach(d => { if (d.type === 'light') d.on = false; });
-        saveState(); renderAll(); showToast('All lights turned off');
-      });
-
-      document.getElementById('deviceModal').addEventListener('click', (e) => { if (e.target.id === 'deviceModal') closeDeviceModal(); });
-      document.getElementById('genericModal').addEventListener('click', (e) => { if (e.target.id === 'genericModal') closeGenericModal(); });
-      window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { closeDeviceModal(); closeGenericModal(); standbyEl.classList.remove('open'); }
-      });
-
-      document.getElementById('importFileInput').addEventListener('change', (e) => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try {
-            const p = JSON.parse(r.result);
-            if (p.settings && p.rooms && p.devices) { state = p; saveState(); closeGenericModal(); renderAll(); showToast('Backup restored'); }
-          } catch (err) { showToast('Invalid JSON backup', true); }
-        };
-        r.readAsText(f); e.target.value = '';
-      });
-
-      renderAll();
-      setInterval(updateClock, 15000);
+  const key = ip + (body.dimming !== undefined ? '_d' : body.temp !== undefined ? '_t' : '_p');
+  const fire = () => {
+    fetch(base + '/api/bulb', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ ip: ip }, body))
+    }).then(r => {
+      if (r.ok && bridgeOnline !== true) { bridgeOnline = true; renderSummary(); }
+    }).catch(() => {
+      if (bridgeOnline !== false) { bridgeOnline = false; renderSummary(); }
     });
-  </script>
+  };
+
+  if (immediate) {
+    clearTimeout(sliderTimers[key]);
+    sliderTimers[key] = null;
+    fire();
+    return;
+  }
+  if (!sliderTimers[key]) {
+    fire();
+    sliderTimers[key] = setTimeout(() => { sliderTimers[key] = null; }, 60);
+  }
+}
+
+function runShortcut(name) {
+  if (!name) { showToast('No Shortcut name configured'); return; }
+  const url = 'shortcuts://run-shortcut?name=' + encodeURIComponent(name);
+  window.location.href = url;
+}
+
+async function sendWebhook(url, token, bodyObj) {
+  if (!url) { showToast('No Webhook URL set for this action'); return; }
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    await fetch(url, { method: 'POST', headers, body: JSON.stringify(bodyObj) });
+    showToast('Webhook sent');
+  } catch (e) {
+    showToast('Webhook error (check CORS / HTTP)');
+  }
+}
+
+function getDevice(id) { return state.devices.find(d => d.id === id); }
+
+function setLampPower(id, on) {
+  const d = getDevice(id);
+  if (!d) return;
+  d.on = on;
+  saveState();
+  renderAll();
+
+  if (state.mode === 'wiz') {
+    const payload = on ? { state: true, dimming: d.brightness || 80 } : { state: false };
+    sendWizBridge(d.ip, payload, true);
+  } else if (state.mode === 'shortcuts') {
+    runShortcut(on ? d.onShortcut : d.offShortcut);
+  } else if (state.mode === 'webhook') {
+    sendWebhook(on ? d.webhookOn : d.webhookOff, d.token, { id: d.id, state: on });
+  } else {
+    showToast(`${d.name}: ${on ? 'ON' : 'OFF'} (Demo)`);
+  }
+}
+
+function onBrightnessInput(id, val, immediate) {
+  const d = getDevice(id);
+  if (!d) return;
+  d.on = true;
+  d.brightness = val;
+  const label = document.getElementById('bval-' + id);
+  if (label) label.textContent = val + '%';
+  const card = document.getElementById('card-' + id);
+  if (card && !card.classList.contains('is-on')) card.classList.add('is-on');
+
+  if (state.mode === 'wiz') {
+    sendWizBridge(d.ip, { state: true, dimming: val }, immediate);
+  } else if (immediate) {
+    if (state.mode === 'shortcuts') showToast('Live slider requires WiZ Bridge mode');
+    else if (state.mode === 'webhook') sendWebhook(d.webhookOn, d.token, { id: d.id, state: true, dimming: val });
+    else showToast(`${d.name}: ${val}% (Demo)`);
+  }
+  if (immediate) { saveState(); renderSummary(); }
+}
+
+function onTempInput(id, val, immediate) {
+  const d = getDevice(id);
+  if (!d) return;
+  d.on = true;
+  d.rgb = null;
+  d.temp = val;
+  const label = document.getElementById('kval-' + id);
+  if (label) label.textContent = val + 'K';
+  const card = document.getElementById('card-' + id);
+  if (card && !card.classList.contains('is-on')) card.classList.add('is-on');
+
+  if (state.mode === 'wiz') {
+    sendWizBridge(d.ip, { state: true, temp: val, dimming: d.brightness || 80 }, immediate);
+  } else if (immediate && state.mode === 'shortcuts') {
+    showToast('Color temp slider requires WiZ Bridge mode');
+  }
+  if (immediate) { saveState(); renderSummary(); }
+}
+
+function applySwatch(id, sw) {
+  const d = getDevice(id);
+  if (!d) return;
+  d.on = true;
+  const payload = { state: true, dimming: d.brightness || 80 };
+  if (sw.rgb) { d.rgb = sw.rgb; payload.r = sw.rgb[0]; payload.g = sw.rgb[1]; payload.b = sw.rgb[2]; }
+  else { d.rgb = null; d.temp = sw.temp; payload.temp = sw.temp; }
+  saveState();
+  renderAll();
+  if (state.mode === 'wiz') sendWizBridge(d.ip, payload, true);
+  else if (state.mode === 'demo') showToast(`${d.name}: ${sw.label} (Demo)`);
+}
+
+function requestUnlock(id) {
+  const d = getDevice(id);
+  if (!d) return;
+  pendingUnlockId = id;
+  document.getElementById('unlockDoorName').textContent = d.name;
+  document.getElementById('unlockBackdrop').classList.add('open');
+}
+
+function confirmUnlock() {
+  const d = getDevice(pendingUnlockId);
+  closeModal('unlockBackdrop');
+  if (!d) return;
+  d.locked = false;
+  saveState();
+  renderAll();
+  if (state.mode === 'webhook' && d.webhookOn) sendWebhook(d.webhookOn, d.token, { id: d.id, locked: false });
+  else if (state.mode === 'demo') showToast(`${d.name}: Unlocked (Demo)`);
+  else runShortcut(d.onShortcut || 'Unlock Paloma Door');
+}
+
+function triggerLock(id) {
+  const d = getDevice(id);
+  if (!d) return;
+  d.locked = true;
+  saveState();
+  renderAll();
+  if (state.mode === 'webhook' && d.webhookOff) sendWebhook(d.webhookOff, d.token, { id: d.id, locked: true });
+  else if (state.mode === 'demo') showToast(`${d.name}: Locked (Demo)`);
+  else runShortcut(d.offShortcut || 'Lock Paloma Door');
+}
+
+/* Scenes */
+function runScene(id) {
+  const sc = state.scenes.find(s => s.id === id);
+  if (!sc) return;
+  state.devices.forEach(d => {
+    if (d.type !== 'wiz') return;
+    if (sc.allOff) {
+      d.on = false;
+      if (state.mode === 'wiz' && d.ip) sendWizBridge(d.ip, { state: false }, true);
+    } else if (sc.actions && sc.actions[d.id]) {
+      const a = sc.actions[d.id];
+      d.on = !!a.on;
+      if (a.brightness) d.brightness = a.brightness;
+      if (a.temp) { d.temp = a.temp; d.rgb = null; }
+      if (a.rgb) d.rgb = a.rgb;
+      if (state.mode === 'wiz' && d.ip) {
+        const p = { state: d.on };
+        if (d.on) {
+          p.dimming = d.brightness;
+          if (d.rgb) { p.r = d.rgb[0]; p.g = d.rgb[1]; p.b = d.rgb[2]; }
+          else p.temp = d.temp;
+        }
+        sendWizBridge(d.ip, p, true);
+      }
+    }
+  });
+  saveState();
+  renderAll();
+  showToast(`Scene applied: ${sc.name}`);
+}
+
+function saveCurrentScene() {
+  const name = prompt('Name for this scene (captures current WiZ lamps):');
+  if (!name || !name.trim()) return;
+  const actions = {};
+  state.devices.filter(d => d.type === 'wiz').forEach(d => {
+    actions[d.id] = { on: d.on, brightness: d.brightness, temp: d.temp, rgb: d.rgb || null };
+  });
+  state.scenes.push({ id: 'sc-' + Date.now(), name: name.trim(), icon: '✨', actions });
+  saveState();
+  renderScenes();
+  showToast(`Saved scene "${name.trim()}"`);
+}
+
+/* Health & Polling */
+async function checkBridgeHealth() {
+  const base = getBridgeBase();
+  if (!base) { bridgeOnline = false; renderSummary(); return; }
+  try {
+    const res = await fetch(base + '/api/health', { cache: 'no-store' });
+    bridgeOnline = res.ok;
+  } catch (e) {
+    bridgeOnline = false;
+  }
+  renderSummary();
+}
+
+async function refreshAllStatuses() {
+  if (state.mode !== 'wiz') { showToast('Switch to WiZ Bridge mode to poll live bulb status'); return; }
+  const base = getBridgeBase();
+  if (!base) return;
+  let updated = 0;
+  for (const d of state.devices) {
+    if (d.type !== 'wiz' || !d.ip || draggingIds.has(d.id)) continue;
+    try {
+      const res = await fetch(base + '/api/status?ip=' + encodeURIComponent(d.ip), { cache: 'no-store' });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const p = json && json.result;
+      if (p) {
+        d.on = !!p.state;
+        if (typeof p.dimming === 'number') d.brightness = Math.max(10, Math.min(100, p.dimming));
+        if (typeof p.temp === 'number') { d.temp = p.temp; d.rgb = null; }
+        else if (typeof p.r === 'number' && typeof p.g === 'number' && typeof p.b === 'number') {
+          d.rgb = [p.r, p.g, p.b];
+        }
+        updated++;
+      }
+      bridgeOnline = true;
+    } catch (e) {}
+  }
+  if (updated) { saveState(); renderAll(); }
+  else renderSummary();
+}
+
+/* Discovery Modal */
+function openDiscoverModal() {
+  const base = getBridgeBase() || '(not set — open http://MAC-IP:8000)';
+  document.getElementById('discoverEndpoint').textContent = base + '/api/discover';
+  document.getElementById('discoverBackdrop').classList.add('open');
+  if (getBridgeBase()) runDiscover();
+}
+
+async function runDiscover() {
+  const list = document.getElementById('discoverList');
+  const base = getBridgeBase();
+  if (!base) {
+    list.innerHTML = '<small style="color:#ff8a82;">No Bridge URL configured. Open this dashboard from http://MAC-IP:8000/ or enter it in Settings.</small>';
+    return;
+  }
+  list.innerHTML = '<small style="color:var(--text-dim);">Scanning your Wi-Fi for Philips WiZ bulbs...</small>';
+  try {
+    const res = await fetch(base + '/api/discover', { cache: 'no-store' });
+    const data = await res.json();
+    const bulbs = data.bulbs || [];
+    bridgeOnline = true;
+    renderSummary();
+    if (!bulbs.length) {
+      list.innerHTML = '<small style="color:var(--text-dim);">No bulbs responded. Check WiZ V2 &rarr; Settings &rarr; Security &rarr; Allow local communication.</small>';
+      return;
+    }
+    const wizDevices = state.devices.filter(d => d.type === 'wiz');
+    list.innerHTML = bulbs.map((b, i) => `
+      <div class="bulb-row" style="margin-top:8px;">
+        <div>
+          <strong>${escapeHtml(b.module)}</strong>
+          <div style="font-size:12px;color:var(--text-dim);">${escapeHtml(b.ip)} &bull; ${escapeHtml(b.mac || 'MAC unknown')}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <select id="assign-sel-${i}" style="width:auto;padding:7px 9px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.08);color:inherit;font-size:12.5px;">
+            <option value="__new__">+ Add as New Lamp</option>
+            ${wizDevices.map(d => `<option value="${escapeHtml(d.id)}">Assign to ${escapeHtml(d.name)}</option>`).join('')}
+          </select>
+          <button class="btn primary" style="padding:7px 12px;font-size:12.5px;" onclick="assignBulb(${i}, '${escapeHtml(b.ip)}', '${escapeHtml(b.module)}')">Use</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    bridgeOnline = false;
+    renderSummary();
+    list.innerHTML = '<small style="color:#ff8a82;">Could not reach wiz_bridge.py at ' + escapeHtml(base) + '.</small>';
+  }
+}
+
+function assignBulb(idx, ip, moduleName) {
+  const sel = document.getElementById('assign-sel-' + idx).value;
+  if (sel === '__new__') {
+    state.devices.push({
+      id: 'wiz-' + Date.now(),
+      name: moduleName || ('WiZ ' + ip.split('.').pop()),
+      room: state.selectedRoom === 'All Home' ? 'Living Room' : state.selectedRoom,
+      type: 'wiz',
+      ip,
+      on: true,
+      brightness: 80,
+      temp: 3200,
+      rgb: null,
+      onShortcut: '',
+      offShortcut: '',
+      webhookOn: '',
+      webhookOff: '',
+      token: ''
+    });
+    showToast(`Added ${ip} as new lamp tile`);
+  } else {
+    const d = getDevice(sel);
+    if (d) { d.ip = ip; showToast(`Assigned ${ip} to ${d.name}`); }
+  }
+  saveState();
+  renderAll();
+  refreshAllStatuses();
+}
+
+/* Device CRUD Modal */
+function toggleDeviceFields() {
+  const isLock = document.getElementById('devType').value === 'lock';
+  document.getElementById('devIpField').style.display = isLock ? 'none' : 'flex';
+  document.getElementById('devBatField').style.display = isLock ? 'flex' : 'none';
+  document.getElementById('devOnLabel').textContent = isLock ? 'Unlock Shortcut Name' : 'ON Shortcut Name';
+  document.getElementById('devOffLabel').textContent = isLock ? 'Lock Shortcut Name' : 'OFF Shortcut Name';
+}
+
+function openDeviceModal(id) {
+  editingId = id;
+  const d = id ? getDevice(id) : null;
+  document.getElementById('deviceModalTitle').textContent = d ? 'Edit Device' : 'Add Device';
+  document.getElementById('devDeleteBtn').style.display = d ? 'inline-block' : 'none';
+  document.getElementById('devName').value = d ? d.name : '';
+  document.getElementById('devRoom').value = d ? d.room : (state.selectedRoom === 'All Home' ? 'Living Room' : state.selectedRoom);
+  document.getElementById('devType').value = d ? d.type : 'wiz';
+  document.getElementById('devIp').value = d && d.ip ? d.ip : '';
+  document.getElementById('devBattery').value = d && d.battery != null ? d.battery : 88;
+  document.getElementById('devOnShortcut').value = d ? (d.onShortcut || '') : '';
+  document.getElementById('devOffShortcut').value = d ? (d.offShortcut || '') : '';
+  document.getElementById('devWebhookOn').value = d ? (d.webhookOn || '') : '';
+  document.getElementById('devWebhookOff').value = d ? (d.webhookOff || '') : '';
+  document.getElementById('devToken').value = d ? (d.token || '') : '';
+  toggleDeviceFields();
+  document.getElementById('deviceBackdrop').classList.add('open');
+}
+
+function saveDevice() {
+  const name = document.getElementById('devName').value.trim();
+  if (!name) { showToast('Please enter a device name'); return; }
+  const type = document.getElementById('devType').value;
+  const payload = {
+    name,
+    room: document.getElementById('devRoom').value.trim() || 'Other',
+    type,
+    ip: type === 'wiz' ? document.getElementById('devIp').value.trim() : '',
+    battery: type === 'lock' ? Math.max(0, Math.min(100, +document.getElementById('devBattery').value || 0)) : undefined,
+    onShortcut: document.getElementById('devOnShortcut').value.trim(),
+    offShortcut: document.getElementById('devOffShortcut').value.trim(),
+    webhookOn: document.getElementById('devWebhookOn').value.trim(),
+    webhookOff: document.getElementById('devWebhookOff').value.trim(),
+    token: document.getElementById('devToken').value.trim()
+  };
+
+  if (editingId) {
+    const d = getDevice(editingId);
+    if (d) Object.assign(d, payload);
+  } else {
+    state.devices.push(Object.assign({
+      id: (type === 'lock' ? 'lock-' : 'wiz-') + Date.now(),
+      on: true, brightness: 80, temp: 3200, rgb: null, locked: true
+    }, payload));
+  }
+  saveState();
+  closeModal('deviceBackdrop');
+  renderAll();
+  showToast('Device saved');
+}
+
+function deleteCurrentDevice() {
+  if (!editingId) return;
+  if (!confirm('Delete this device tile?')) return;
+  state.devices = state.devices.filter(d => d.id !== editingId);
+  saveState();
+  closeModal('deviceBackdrop');
+  renderAll();
+  showToast('Device removed');
+}
+
+/* Settings & Backup */
+function openSettings() {
+  document.getElementById('setBridgeUrl').value = state.bridgeUrl || '';
+  document.getElementById('setTheme').value = state.theme || 'dark';
+  document.getElementById('setWall').value = state.wall || 'twilight';
+  document.getElementById('settingsBackdrop').classList.add('open');
+}
+
+function switchSettingsTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['general', 'guide', 'backup'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'flex' : 'none';
+  });
+}
+
+function saveSettings() {
+  state.bridgeUrl = document.getElementById('setBridgeUrl').value.trim();
+  state.theme = document.getElementById('setTheme').value;
+  state.wall = document.getElementById('setWall').value;
+  saveState();
+  renderAll();
+  if (state.mode === 'wiz') { checkBridgeHealth(); refreshAllStatuses(); }
+  showToast('Settings saved');
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+function downloadIndexHtml() {
+  downloadBlob('<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'index.html', 'text/html;charset=utf-8');
+  showToast('Downloaded index.html');
+}
+
+function exportBackup() {
+  downloadBlob(JSON.stringify(state, null, 2), 'myhome-backup.json', 'application/json');
+  showToast('Backup exported');
+}
+
+function importBackup(ev) {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!Array.isArray(parsed.devices)) throw new Error('Invalid format');
+      state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+      saveState();
+      renderAll();
+      showToast('Backup imported');
+    } catch (e) {
+      showToast('Invalid JSON backup file');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+function resetAllData() {
+  if (!confirm('Reset all rooms, devices, and settings to default?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  renderAll();
+  showToast('Reset complete');
+}
+
+/* Standby Clock */
+function updateClock() {
+  const now = new Date();
+  document.getElementById('sbTime').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  document.getElementById('sbDate').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const onCount = state.devices.filter(d => d.type === 'wiz' && d.on).length;
+  document.getElementById('sbInfo').textContent = `${onCount} light${onCount === 1 ? '' : 's'} on \u2022 Tap anywhere to exit`;
+}
+
+function openStandby() {
+  updateClock();
+  document.getElementById('standbyOverlay').classList.add('open');
+  clockTimer = setInterval(updateClock, 1000);
+}
+
+function closeStandby() {
+  document.getElementById('standbyOverlay').classList.remove('open');
+  clearInterval(clockTimer);
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.backdrop').forEach(bd => {
+  bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+});
+
+/* Init */
+renderAll();
+if (state.mode === 'wiz') {
+  checkBridgeHealth();
+  refreshAllStatuses();
+}
+setInterval(() => { if (state.mode === 'wiz' && !document.hidden) refreshAllStatuses(); }, 8000);
+</script>
 </body>
 </html>
